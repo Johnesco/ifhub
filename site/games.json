@@ -507,11 +507,11 @@
   },
   {
     "id": "familyzoo-v16",
-    "title": "Family Zoo (v16 — After Hours & the TypeScript Hatch)",
+    "title": "Family Zoo (v16 — After Hours & First-Time Text)",
     "author": "John Googol",
     "description": "Chord tutorial step 16 — The zoo closes.",
     "sourceLabel": "familyzoo-v16.story",
-    "versionLabel": "v16 — After Hours & the TypeScript Hatch",
+    "versionLabel": "v16 — After Hours & First-Time Text",
     "playUrl": "/familyzoo-v16/play.html",
     "walkthroughUrl": "/familyzoo-v16/walkthrough.txt",
     "testsUrl": "/familyzoo-v16/tests.html",
