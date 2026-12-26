@@ -3,7 +3,7 @@
     "id": "apple-adventure",
     "title": "Apple Adventure",
     "author": "Applesoft BASIC",
-    "description": "A text adventure game written in Apple II Applesoft BASIC.",
+    "description": "Explore an old house that is unlikely ever to be sold, because tales of gutted stairwells and booby traps have spooked the buyers. Score up to 100 points. It runs as an Applesoft BASIC program, the way it would on an Apple II.",
     "sourceLabel": "ADVENTURE.BAS",
     "playUrl": "/apple-adventure/play.html",
     "landingUrl": "/apple-adventure/",
