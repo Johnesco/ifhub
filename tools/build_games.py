@@ -382,6 +382,9 @@ def _build_cards(games: list[dict]) -> list[dict]:
                 "engine": mgame.get("engine", ""),
                 "tags": mgame.get("tags", []),
             }
+            # the library lists a group's members with their own line (#144)
+            if mgame.get("description"):
+                v["description"] = mgame["description"]
             if mgame.get("sound"):
                 v["sound"] = mgame["sound"]
             if mgame.get("sourceUrl"):
