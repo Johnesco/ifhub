@@ -699,7 +699,7 @@
     "id": "sample-sharpee",
     "title": "Sample (Sharpee)",
     "author": "A Sharpee Demo",
-    "description": "A practice game for learning Chord: rooms, objects, and interactions.",
+    "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
     "sourceLabel": "sample-sharpee.story",
     "playUrl": "/sample-sharpee/play.html",
     "walkthroughUrl": "/sample-sharpee/walkthrough.txt",
