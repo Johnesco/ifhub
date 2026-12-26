@@ -52,7 +52,7 @@
     "base": "cloak-ink",
     "title": "Cloak of Darkness (Ink)",
     "meta": "An Interactive Fiction",
-    "description": "The classic IF engine test, implemented in Ink.",
+    "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
     "playUrl": "/cloak-ink/play.html",
     "landingUrl": "/cloak-ink/",
     "engine": "ink",
