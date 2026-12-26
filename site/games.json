@@ -67,7 +67,7 @@
     "id": "cloak-rez",
     "title": "Cloak of Darkness (Rez)",
     "author": "A Rez Game",
-    "description": "The classic IF benchmark implemented in Rez — an open-source choice-based IF engine.",
+    "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
     "sourceLabel": "cloak_of_darkness.rez",
     "playUrl": "/cloak-rez/play.html",
     "walkthroughUrl": "/cloak-rez/walkthrough.txt",
