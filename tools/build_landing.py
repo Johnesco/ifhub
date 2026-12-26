@@ -216,14 +216,23 @@ def main() -> None:
     games_by_id = {g["id"]: g for g in games}
     member_to_base, primaries = build_games.build_groups(games_by_id)
 
+    # Editions of one game in several engines each keep their own landing page (#145).
+    def is_editions(base: str) -> bool:
+        primary = games_by_id.get(primaries[base]["primary_id"], {})
+        return build_games.group_kind(primary) == "editions"
+
     if args.all:
-        targets = list(primaries.keys())
+        targets = [b for b in primaries if not is_editions(b)]
     else:
         targets = args.bases
         for b in targets:
             if b not in primaries:
                 print(f"  error: no primary found for base '{b}' — "
                       "set versionPrimary = yes in that game's ifhub.conf")
+                sys.exit(1)
+            if is_editions(b):
+                print(f"  error: '{b}' is a group of engine editions; each edition keeps its own "
+                      "landing page (ship.py <game> --refresh-pages)")
                 sys.exit(1)
 
     for base in targets:

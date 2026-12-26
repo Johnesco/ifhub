@@ -82,6 +82,22 @@ PASSTHROUGH_STRING_FIELDS = {
 }
 
 
+# What a version group is (#145). `groupKind` on the primary's ifhub.conf:
+#   versions  releases of one game, newest first (the default; never written out)
+#   steps     ordered lessons, first step first, the primary last
+#   editions  the same game in several engines; each keeps its own landing page
+GROUP_KINDS = ("versions", "steps", "editions")
+
+
+def group_kind(entry: dict) -> str:
+    return entry.get("groupKind", "versions")
+
+
+def group_title(title: str) -> str:
+    """A group's name: the primary's title without its trailing parenthetical."""
+    return re.sub(r"\s*\([^()]*\)\s*$", "", title) or title
+
+
 def parse_tags(raw: str) -> list[str]:
     return [t.strip() for t in raw.split(",") if t.strip()]
 
@@ -194,6 +210,11 @@ def build_entry(game_id: str, conf: dict, deploy_dir: Path,
             entry["versionOrder"] = int(conf["versionOrder"])
         except ValueError:
             pass
+    kind = conf.get("groupKind", "").strip().lower()
+    if kind and kind not in GROUP_KINDS:
+        print(f"  warn: {game_id}: groupKind = {kind} is not one of {', '.join(GROUP_KINDS)}; ignored")
+    elif kind and kind != "versions":
+        entry["groupKind"] = kind
 
     return entry
 
@@ -307,20 +328,30 @@ def _build_cards(games: list[dict]) -> list[dict]:
         primary_game = games_by_id[primary_id]
         members = [gid for gid, b in member_to_base.items()
                    if b == base and gid != primary_id]
-        members_sorted = sorted(
-            members,
-            key=lambda g: version_order(g, games_by_id.get(g, {})),
-            reverse=True,
-        )
+        kind = group_kind(primary_game)
+        if kind == "editions":
+            members_sorted = sorted(members, key=lambda g: (
+                version_order(g, games_by_id[g]),
+                version_label(g, games_by_id[g], games_by_id[g]).lower()))
+        else:
+            # steps read first to last; versions newest first
+            members_sorted = sorted(
+                members,
+                key=lambda g: version_order(g, games_by_id.get(g, {})),
+                reverse=(kind != "steps"),
+            )
 
+        title = primary_game.get("title", primary_id)
         card: dict = {
             "id": primary_id,
             "base": primary_id,
-            "title": primary_game.get("title", primary_id),
+            "title": group_title(title) if members else title,
             "meta": primary_game.get("author") or "An Interactive Fiction",
             "description": primary_game.get("description", ""),
             "primaryLabel": meta["primary_label"],
         }
+        if kind != "versions":
+            card["groupKind"] = kind
         if primary_game.get("sound"):
             card["sound"] = primary_game["sound"]
         card["playUrl"] = primary_game["playUrl"]
@@ -344,7 +375,12 @@ def _build_cards(games: list[dict]) -> list[dict]:
                 "id": mid,
                 "label": version_label(mid, mgame, mgame),
                 "playUrl": mgame.get("playUrl", f"/{mid}/play.html"),
-                "landingUrl": f"{group_landing}#{mid}",
+                # an edition keeps its own page; a version or step is a section of the group's
+                "landingUrl": (mgame.get("landingUrl") or group_landing) if kind == "editions"
+                              else f"{group_landing}#{mid}",
+                # so a collection that filters by engine or tag can find a member (#145)
+                "engine": mgame.get("engine", ""),
+                "tags": mgame.get("tags", []),
             }
             if mgame.get("sound"):
                 v["sound"] = mgame["sound"]

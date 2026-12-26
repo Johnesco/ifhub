@@ -36,6 +36,7 @@
     "author": "An Interactive Fiction",
     "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
     "sourceLabel": "story.ni",
+    "versionPrimaryLabel": "Inform 7",
     "playUrl": "/cloak-inform7/play.html",
     "walkthroughUrl": "/cloak-inform7/walkthrough.txt",
     "testsUrl": "/cloak-inform7/tests.html",
@@ -45,7 +46,9 @@
     "tags": [
       "cloak",
       "demo"
-    ]
+    ],
+    "versionPrimary": true,
+    "groupKind": "editions"
   },
   {
     "id": "cloak-ink",
@@ -53,6 +56,7 @@
     "author": "An Interactive Fiction",
     "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
     "sourceLabel": "cloak-ink.ink",
+    "versionLabel": "Ink",
     "playUrl": "/cloak-ink/play.html",
     "landingUrl": "/cloak-ink/",
     "sourceUrl": "/cloak-ink/cloak-of-darkness.ink",
@@ -61,7 +65,8 @@
       "cloak",
       "demo",
       "classic"
-    ]
+    ],
+    "versionOf": "cloak-inform7"
   },
   {
     "id": "cloak-rez",
@@ -69,6 +74,7 @@
     "author": "A Rez Game",
     "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
     "sourceLabel": "cloak_of_darkness.rez",
+    "versionLabel": "Rez",
     "playUrl": "/cloak-rez/play.html",
     "walkthroughUrl": "/cloak-rez/walkthrough.txt",
     "landingUrl": "/cloak-rez/",
@@ -77,7 +83,8 @@
     "tags": [
       "cloak",
       "demo"
-    ]
+    ],
+    "versionOf": "cloak-inform7"
   },
   {
     "id": "disenchantment12",
@@ -140,8 +147,8 @@
     "author": "John Googol",
     "description": "A sixteen-step tutorial for Chord, the Sharpee authoring language: one room in fifty lines, growing to a full zoo in eight hundred.",
     "sourceLabel": "familyzoo.story",
-    "versionLabel": "Current",
-    "versionPrimaryLabel": "Current",
+    "versionLabel": "Finished zoo",
+    "versionPrimaryLabel": "Finished zoo",
     "playUrl": "/familyzoo/play.html",
     "walkthroughUrl": "/familyzoo/walkthrough.txt",
     "testsUrl": "/familyzoo/tests.html",
@@ -154,7 +161,8 @@
       "learning",
       "familyzoo"
     ],
-    "versionPrimary": true
+    "versionPrimary": true,
+    "groupKind": "steps"
   },
   {
     "id": "familyzoo-v01",
@@ -514,6 +522,7 @@
     "author": "John Googol",
     "description": "A perceptual horror. Three items alter your perception. The world stays the same. You do not.",
     "sourceLabel": "fever-dream-sharpee.story",
+    "versionLabel": "Sharpee",
     "playUrl": "/fever-dream-sharpee/play.html",
     "walkthroughUrl": "/fever-dream-sharpee/walkthrough.txt",
     "testsUrl": "/fever-dream-sharpee/tests.html",
@@ -525,7 +534,8 @@
       "horror",
       "perceptual",
       "chord"
-    ]
+    ],
+    "versionOf": "feverdream"
   },
   {
     "id": "feverdream",
@@ -535,6 +545,7 @@
     "sourceLabel": "feverdream.ni",
     "sound": "blorb",
     "overlayLabel": "Fever Dream Overlay",
+    "versionPrimaryLabel": "Inform 7",
     "playUrl": "/feverdream/play.html",
     "walkthroughUrl": "/feverdream/walkthrough.txt",
     "landingUrl": "/feverdream/",
@@ -544,7 +555,9 @@
     "tags": [
       "sound",
       "horror"
-    ]
+    ],
+    "versionPrimary": true,
+    "groupKind": "editions"
   },
   {
     "id": "guess-the-verb-inform7",
@@ -552,6 +565,7 @@
     "author": "A Parser Puzzle Laboratory",
     "description": "A parser disambiguation lab. Every room tests a different verb pattern.",
     "sourceLabel": "story.ni",
+    "versionPrimaryLabel": "Inform 7",
     "playUrl": "/guess-the-verb-inform7/play.html",
     "walkthroughUrl": "/guess-the-verb-inform7/walkthrough.txt",
     "landingUrl": "/guess-the-verb-inform7/",
@@ -561,7 +575,9 @@
       "guess-the-verb",
       "parser-lab",
       "disambiguation"
-    ]
+    ],
+    "versionPrimary": true,
+    "groupKind": "editions"
   },
   {
     "id": "guess-the-verb-sharpee",
@@ -569,6 +585,7 @@
     "author": "A Parser Puzzle Laboratory",
     "description": "A Sharpee game about reducing guess-the-verb frustration. Explore your grandmother's old house using natural language.",
     "sourceLabel": "guess-the-verb-sharpee.story",
+    "versionLabel": "Sharpee",
     "playUrl": "/guess-the-verb-sharpee/play.html",
     "walkthroughUrl": "/guess-the-verb-sharpee/walkthrough.txt",
     "testsUrl": "/guess-the-verb-sharpee/tests.html",
@@ -580,7 +597,8 @@
       "disambiguation",
       "guess-the-verb",
       "chord"
-    ]
+    ],
+    "versionOf": "guess-the-verb-inform7"
   },
   {
     "id": "haunted-house",
@@ -686,6 +704,7 @@
     "author": "An Inform 7 Demo",
     "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
     "sourceLabel": "story.ni",
+    "versionPrimaryLabel": "Inform 7",
     "playUrl": "/sample/play.html",
     "walkthroughUrl": "/sample/walkthrough.txt",
     "landingUrl": "/sample/",
@@ -693,7 +712,9 @@
     "engine": "inform7",
     "tags": [
       "demo"
-    ]
+    ],
+    "versionPrimary": true,
+    "groupKind": "editions"
   },
   {
     "id": "sample-sharpee",
@@ -701,6 +722,7 @@
     "author": "A Sharpee Demo",
     "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
     "sourceLabel": "sample-sharpee.story",
+    "versionLabel": "Sharpee",
     "playUrl": "/sample-sharpee/play.html",
     "walkthroughUrl": "/sample-sharpee/walkthrough.txt",
     "testsUrl": "/sample-sharpee/tests.html",
@@ -711,7 +733,8 @@
       "demo",
       "sample",
       "chord"
-    ]
+    ],
+    "versionOf": "sample"
   },
   {
     "id": "seasons",
