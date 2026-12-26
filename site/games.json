@@ -684,7 +684,7 @@
     "id": "sample",
     "title": "Sample",
     "author": "An Inform 7 Demo",
-    "description": "A sample Inform 7 game.",
+    "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
     "sourceLabel": "story.ni",
     "playUrl": "/sample/play.html",
     "walkthroughUrl": "/sample/walkthrough.txt",
