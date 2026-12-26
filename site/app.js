@@ -16,6 +16,7 @@ var CONFIG = {
    STATE
    ================================================================== */
 var games = [];       // populated from games.json
+var hubParam = '';    // ?hub= as the page arrived: only so the Library link returns to that collection
 var gameMap = {};     // id → game entry
 var currentGame = '';
 var currentView = 'source';   // 'source' | 'walkthrough' | 'tests' | 'css'
@@ -30,76 +31,24 @@ var inlineDoc = { game: '', kind: '' };
    ================================================================== */
 document.addEventListener('DOMContentLoaded', function() {
   loadHubData('games.json').then(function(data) {
-    var allGames = data.entries;
-    var hubs = data.hubs;
+    games = data.entries;
+    gameMap = {};
+    games.forEach(function(g) { gameMap[g.id] = g; });
 
-    // Filter the game list to the hub encoded in the current URL.
-    // Narrow the game list to one collection. The change handler passes the selector's
-    // value; on first load the collection comes from ?hub= in the URL.
-    function applyHubFilter(hubId) {
-      var activeHub = null;
-      if (hubId) {
-        for (var i = 0; i < hubs.length; i++) {
-          if (hubs[i].id === hubId) { activeHub = hubs[i]; break; }
-        }
-      } else {
-        activeHub = resolveHub(hubs).activeHub;
-      }
-      games = activeHub
-        ? allGames.filter(function(g) { return matchesHub(g, activeHub); })
-        : allGames.slice();
-      games.sort(function(a, b) { return a.title.localeCompare(b.title); });
-      gameMap = {};
-      games.forEach(function(g) { gameMap[g.id] = g; });
-      return activeHub;
-    }
+    // The player holds one game. Choosing another happens in the library, so the
+    // collection only decides where the Library link goes back to (#143).
+    var activeHub = resolveHub(data.hubs).activeHub;
+    hubParam = (activeHub && activeHub.id !== 'all') ? activeHub.id : '';
+    document.getElementById('library-link').href = hubParam ? 'index.html?hub=' + hubParam : 'index.html';
 
-    function updateLibraryLink(activeHub) {
-      document.getElementById('library-link').href =
-        (activeHub && activeHub.id !== 'all') ? 'index.html?hub=' + activeHub.id : 'index.html';
-    }
-
-    var activeHub = applyHubFilter();
-    buildDropdown();
     bindUI();
     initSoundControls();
-
-    // Build hub selector dropdown
-    var hubSelect = document.getElementById('hub-select');
-    hubs.forEach(function(h) {
-      var opt = document.createElement('option');
-      opt.value = h.id;
-      opt.textContent = h.title;
-      hubSelect.appendChild(opt);
-    });
-    hubSelect.value = activeHub ? activeHub.id : 'all';
-
-    // Collection change: re-filter the game list in place, no page reload.
-    // Keep the current game loaded if it still belongs to the new collection,
-    // otherwise fall back to the first game in the new collection.
-    //
-    // Uses replaceState (not pushState): the player iframe (Parchment) injects
-    // its own session-history entries, so top-level pushState back/forward is
-    // unreliable here. replaceState keeps the URL shareable without competing
-    // with the iframe's history; browser Back then returns to the prior page.
-    hubSelect.addEventListener('change', function() {
-      var ah = applyHubFilter(hubSelect.value);
-      buildDropdown();
-      updateLibraryLink(ah);
-      if (gameMap[currentGame]) {
-        document.getElementById('game-select').value = currentGame;
-      } else if (games.length) {
-        switchGame(games[0].id);
-      }
-      syncUrl();
-    });
-
-    updateLibraryLink(activeHub);
 
     initCrt();
     buildStyleDropdown(null);
 
     var params = new URLSearchParams(window.location.search);
+    setBarHidden(params.get('bar') === '0');
     urlTheme = params.get('theme') || '';
     var initGame = params.get('game') || (games.length ? games[0].id : '');
     if (!gameMap[initGame] && games.length) initGame = games[0].id;
@@ -112,17 +61,70 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 /* ==================================================================
-   BUILD DROPDOWN FROM games.json
+   VERSION MENU — the other versions of this game, when it has any
    ================================================================== */
-function buildDropdown() {
-  var sel = document.getElementById('game-select');
+// A version group is the primary (no versionOf) plus every entry whose versionOf names
+// it. Primary first, then newest first: the order the library lists them in.
+function versionGroup(g) {
+  var base = g.versionOf || g.id;
+  var rest = games.filter(function(x) { return x.versionOf === base; });
+  if (!rest.length || !gameMap[base]) return [g];
+  rest.sort(function(a, b) { return versionRank(b) - versionRank(a); });
+  return [gameMap[base]].concat(rest);
+}
+
+// versionOrder when the conf gives one, else the number in the id's -vN suffix: the same
+// rule build_games.py uses to order a card's versions.
+function versionRank(x) {
+  if (x.versionOrder !== undefined) return x.versionOrder;
+  var m = /-v(\d+)/.exec(x.id);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function versionMenuLabel(x) {
+  if (!x.versionOf) return x.versionPrimaryLabel || x.versionLabel || 'Current';
+  return x.versionLabel || x.title;
+}
+
+// The bar names the game, not the version: "Zork I (Current)" reads as "Zork I" beside
+// a menu that already says Current.
+function barTitle(g, group) {
+  if (group.length < 2) return g.title;
+  return group[0].title.replace(/\s*\([^)]*\)\s*$/, '');
+}
+
+function buildVersionMenu(g) {
+  var sel = document.getElementById('version-select');
+  var group = versionGroup(g);
   sel.innerHTML = '';
-  games.forEach(function(g) {
+  group.forEach(function(x) {
     var opt = document.createElement('option');
-    opt.value = g.id;
-    opt.textContent = g.title;
+    opt.value = x.id;
+    opt.textContent = versionMenuLabel(x);
     sel.appendChild(opt);
   });
+  sel.value = g.id;
+  sel.hidden = group.length < 2;
+  document.getElementById('game-title').textContent = barTitle(g, group);
+}
+
+/* ==================================================================
+   BAR — Look and sound popover, and hiding the bar altogether
+   ================================================================== */
+function setLookOpen(open) {
+  document.getElementById('look-panel').hidden = !open;
+  document.getElementById('look-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function barHidden() {
+  return document.body.classList.contains('bar-hidden');
+}
+
+// Hide bar leaves the game and nothing else; a small tab brings the bar back.
+function setBarHidden(hidden) {
+  document.body.classList.toggle('bar-hidden', hidden);
+  document.getElementById('show-bar-btn').hidden = !hidden;
+  if (hidden) setLookOpen(false);
 }
 
 /* ==================================================================
@@ -185,38 +187,34 @@ function bindUI() {
     document.addEventListener('touchend', onUp);
   }
 
-  // Game selector dropdown
-  document.getElementById('game-select').addEventListener('change', function() {
+  // Version menu: another version of the same game
+  document.getElementById('version-select').addEventListener('change', function() {
     if (this.value !== currentGame) switchGame(this.value);
   });
 
-  // Hamburger menu toggle
-  var hamBtn = document.getElementById('hamburger-btn');
-  var hamMenu = document.getElementById('hamburger-menu');
-  hamBtn.addEventListener('click', function(e) {
-    e.stopPropagation();
-    hamMenu.classList.toggle('open');
+  // Look and sound popover. A click inside the game lands in its iframe and never
+  // reaches this document, so the window losing focus closes it too.
+  var lookBtn = document.getElementById('look-btn');
+  var lookPanel = document.getElementById('look-panel');
+  lookBtn.addEventListener('click', function() { setLookOpen(lookPanel.hidden); });
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.look-wrap')) setLookOpen(false);
   });
-  document.addEventListener('click', function() {
-    hamMenu.classList.remove('open');
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !lookPanel.hidden) { setLookOpen(false); lookBtn.focus(); }
   });
-  hamMenu.addEventListener('click', function(e) {
-    hamMenu.classList.remove('open');
-  });
+  window.addEventListener('blur', function() { setLookOpen(false); });
 
-  // Full Page — navigate to game's own play page
-  document.getElementById('btn-fullpage').addEventListener('click', function(e) {
-    e.preventDefault();
-    var g = gameMap[currentGame];
-    if (g && g.playUrl) {
-      var sel = document.getElementById('style-select');
-      var themeId = (sel && sel.value !== 'overlay') ? sel.value : '';
-      var url = g.playUrl;
-      if (themeId && themeId !== 'classic' && themeId !== NATIVE_ID) {
-        url += (url.indexOf('?') === -1 ? '?' : '&') + 'theme=' + themeId;
-      }
-      window.location.href = url;
-    }
+  // Hide bar / Show bar
+  document.getElementById('hide-bar-btn').addEventListener('click', function() {
+    setBarHidden(true);
+    syncUrl();
+    document.getElementById('show-bar-btn').focus();
+  });
+  document.getElementById('show-bar-btn').addEventListener('click', function() {
+    setBarHidden(false);
+    syncUrl();
+    document.getElementById('hide-bar-btn').focus();
   });
 }
 
@@ -240,8 +238,8 @@ function shareableTheme() {
   return val;
 }
 
-// Rewrite ?game, ?view, ?theme, ?hub and ?crt from the current state. Defaults
-// stay out of the URL: game-only view, the Classic theme, all games, CRT off.
+// Rewrite ?game, ?view, ?theme, ?hub, ?crt and ?bar from the current state. Defaults
+// stay out of the URL: game-only view, the Classic theme, all games, CRT off, bar shown.
 // replaceState, not pushState: the player iframe (Parchment) injects its own
 // session-history entries, so top-level pushState back/forward is unreliable;
 // replaceState keeps the URL shareable and Back returns to the prior page.
@@ -252,9 +250,9 @@ function syncUrl() {
   if (view && view !== 'game') params.set('view', view);
   var theme = shareableTheme();
   if (theme) params.set('theme', theme);
-  var hubSel = document.getElementById('hub-select');
-  if (hubSel && hubSel.value && hubSel.value !== 'all') params.set('hub', hubSel.value);
+  if (hubParam) params.set('hub', hubParam);
   if (crtActive()) params.set('crt', '1');
+  if (barHidden()) params.set('bar', '0');
   var q = params.toString().replace(/%2B/g, '+');
   history.replaceState(null, '', window.location.pathname + (q ? '?' + q : ''));
 }
@@ -980,7 +978,9 @@ function isToggleActive(pane) {
 
 function setToggleActive(pane, on) {
   var btn = document.querySelector('.view-toggle[data-pane="' + pane + '"]');
-  if (btn) btn.classList.toggle('active', !!on);
+  if (!btn) return;
+  btn.classList.toggle('active', !!on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 
 function getActiveSidePane() {
@@ -1047,6 +1047,8 @@ function applyView(mode) {
   setToggleActive('walkthrough', sidePane === 'walkthrough');
   setToggleActive('tests', sidePane === 'tests');
   setToggleActive('css', sidePane === 'css');
+  // Game is only a choice while a panel is open: alone, the game cannot be turned off.
+  document.querySelector('.view-toggle[data-pane="game"]').hidden = !sidePane;
 
   // Apply CSS
   document.body.classList.toggle('source-collapsed', !sidePane);
@@ -1097,7 +1099,14 @@ function loadWalkthroughForGame(gameId) {
     frame.style.display = 'none';
     msg.style.display = '';
     status.textContent = 'Not available';
+    // No walkthrough, no button: if it was the open panel, fall back to source
+    if (isToggleActive('walkthrough')) {
+      setToggleActive('walkthrough', false);
+      setToggleActive('source', true);
+    }
   }
+  var wtBtn = document.querySelector('.view-toggle[data-pane="walkthrough"]');
+  if (wtBtn) wtBtn.style.display = (g && g.walkthroughUrl) ? '' : 'none';
 }
 
 /* ==================================================================
@@ -1452,8 +1461,8 @@ function switchGame(gameId) {
   overlayReady = false;
   document.getElementById('sound-controls').style.display = 'none';
 
-  // Update dropdown
-  document.getElementById('game-select').value = gameId;
+  // Bar: this game's title and its other versions
+  buildVersionMenu(g);
 
   // Load game's own play page via URL
   var iframe = document.getElementById('game-frame');
@@ -1462,16 +1471,6 @@ function switchGame(gameId) {
 
   // Update page title
   document.title = g.title + ' \u2014 Source & Game';
-
-  // Update hamburger landing page link
-  var landingLink = document.getElementById('game-landing-link');
-  if (g.landingUrl) {
-    landingLink.href = g.landingUrl;
-    landingLink.textContent = g.title + ' Page';
-    landingLink.style.display = '';
-  } else {
-    landingLink.style.display = 'none';
-  }
 
   // Rebuild style dropdown for this game
   buildStyleDropdown(gameId);

@@ -344,117 +344,166 @@ body.resizing iframe {
 }
 
 
+/* --- Top bar: this game and its panels (#143) --- */
 .game-toolbar {
   grid-column: 1 / -1;
   padding: 4px 10px;
-  padding-right: 40px; /* room for pinned hamburger */
   background: var(--toolbar-bg, #0e0a08);
   border-bottom: 1px solid var(--border, #2a2418);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
-  font-size: 13px;
+  gap: 4px 10px;
+  font-size: 14px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   position: relative;
 }
 
 .game-toolbar .spacer { flex: 1; min-width: 0; }
 
-.toolbar-selectors {
-  display: flex;
-  align-items: center;
-  gap: 4px 8px;
-  flex-wrap: wrap;
+body.bar-hidden .game-toolbar { display: none; }
+/* Without the bar there is no auto row for the panes to land in. */
+body.bar-hidden { grid-template-rows: 1fr; }
+
+.game-title {
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--heading-fg, #e8d8b0);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* The theme picker and its CRT checkbox wrap as one unit, so they are always
-   on the same line as each other. */
-.look-group {
+/* Library, Look and sound, Hide bar: the bar's plain buttons */
+.tb-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  min-height: 30px;
+  padding: 3px 10px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--accent, #e8d090);
+  font: inherit;
+  text-decoration: none;
   white-space: nowrap;
-}
-.crt-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted, #aa9966);
-  font-size: 0.8em;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  user-select: none;
-}
-/* An author display value beats the hidden attribute, so restate it (#136). */
-.crt-toggle[hidden] { display: none; }
-.crt-toggle input {
-  margin: 0;
-  accent-color: var(--accent, #e8d090);
   cursor: pointer;
 }
+button.tb-btn { border-color: var(--border, #2a2418); }
+.tb-btn:hover { border-color: var(--border-hover, #5a4a30); }
+.tb-btn[aria-expanded="true"] { background: var(--surface-bg, #1a1410); border-color: var(--border-hover, #5a4a30); }
 
-.toolbar-label {
-  color: var(--dim, #5a4a30);
-  font-size: 0.8em;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  user-select: none;
+.game-toolbar :focus-visible,
+.show-bar:focus-visible {
+  outline: 2px solid var(--accent, #e8d090);
+  outline-offset: 1px;
 }
 
-/* --- Game Selector --- */
-#game-select {
+#version-select {
+  max-width: 16em;
+  min-height: 30px;
   background: var(--input-bg, #110a08);
   border: 1px solid var(--border, #2a2418);
   border-radius: 4px;
   color: var(--accent, #e8d090);
-  font-family: inherit;
-  font-size: 0.9em;
+  font: inherit;
+  font-size: 0.92em;
   padding: 3px 8px;
   cursor: pointer;
-  outline: none;
+}
+#version-select[hidden] { display: none; }
+#version-select option {
+  background: var(--input-bg, #110a08);
+  color: var(--page-fg, #d4c5a9);
 }
 
-#game-select:focus { border-color: var(--border-hover, #5a4a30); }
-
-/* --- View toggle buttons --- */
+/* --- Panel buttons --- */
 .view-toggles {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
-  margin-left: 4px;
 }
 
 .view-toggle {
-  background: var(--input-bg, #110a08);
-  border: 1px solid var(--border, #2a2418);
-  color: var(--dim, #5a4a30);
-  font-family: inherit;
-  font-size: 0.82em;
-  padding: 3px 8px;
+  min-height: 30px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--page-fg, #d4c5a9);
+  font: inherit;
+  padding: 3px 10px;
   cursor: pointer;
-  outline: none;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
   white-space: nowrap;
 }
+.view-toggle[hidden] { display: none; }
 
-.view-toggle:first-child { border-radius: 4px 0 0 4px; }
-.view-toggle:last-child { border-radius: 0 4px 4px 0; }
-
-.view-toggle:hover {
-  color: var(--page-fg, #d4c5a9);
-  border-color: var(--border-hover, #5a4a30);
-}
+.view-toggle:hover { border-color: var(--border-hover, #5a4a30); }
 
 .view-toggle.active {
-  background: var(--surface-bg, #1a1410);
-  color: var(--accent, #e8d090);
-  border-color: var(--border-hover, #5a4a30);
+  background: var(--active-tab-bg, #e8d090);
+  color: var(--active-tab-fg, #0a0a0a);
+  border-color: var(--active-tab-bg, #e8d090);
 }
 
-#game-select option {
-  background: var(--input-bg, #110a08);
+/* --- Look and sound popover --- */
+.look-wrap { position: relative; }
+
+.look-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 100;
+  margin-top: 5px;
+  width: 280px;
+  max-width: calc(100vw - 20px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card-bg, #111);
+  border: 1px solid var(--border, #2a2418);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
   color: var(--page-fg, #d4c5a9);
 }
+.look-panel[hidden] { display: none; }
+
+.look-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.crt-toggle { cursor: pointer; user-select: none; }
+/* An author display value beats the hidden attribute, so restate it (#136). */
+.crt-toggle[hidden] { display: none; }
+.crt-toggle input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent, #e8d090);
+  cursor: pointer;
+}
+
+/* --- Show bar: the tab left behind when the bar is hidden --- */
+.show-bar {
+  position: fixed;
+  top: 0;
+  right: 16px;
+  z-index: 100;
+  padding: 5px 12px;
+  background: var(--card-bg, #111);
+  border: 1px solid var(--border, #2a2418);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  color: var(--accent, #e8d090);
+  font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.show-bar:hover, .show-bar:focus-visible { opacity: 1; }
+.show-bar[hidden] { display: none; }
 
 #game-frame {
   width: 100%;
@@ -464,10 +513,10 @@ body.resizing iframe {
 }
 
 /* --- Sound Controls --- */
-#sound-controls {
+.sound-set {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 #mute-btn {
@@ -489,99 +538,11 @@ body.resizing iframe {
 #mute-btn:not(.muted) svg .mute-x { display: none; }
 
 #volume-slider {
-  width: 80px;
+  width: 120px;
   height: 4px;
   accent-color: var(--muted, #aa9966);
   cursor: pointer;
 }
-
-/* --- Toolbar icon buttons --- */
-.tb-icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--border-hover, #3a2a18);
-  border-radius: 4px;
-  color: var(--muted, #806050);
-  font-size: 14px;
-  cursor: pointer;
-  background: none;
-  transition: color 0.15s, border-color 0.15s;
-  flex-shrink: 0;
-  line-height: 1;
-  padding: 0;
-}
-
-.tb-icon-btn:hover {
-  color: var(--accent, #e8d090);
-  border-color: var(--muted, #6a5a40);
-}
-
-/* --- Hub selector --- */
-#hub-select {
-  background: var(--input-bg, #110a08);
-  border: 1px solid var(--border, #2a2418);
-  border-radius: 4px;
-  color: var(--link-fg, #aa9966);
-  font-family: inherit;
-  font-size: 0.85em;
-  padding: 3px 8px;
-  cursor: pointer;
-}
-
-#hub-select:focus {
-  border-color: var(--border-hover, #5a4a30);
-}
-
-#hub-select option {
-  background: var(--input-bg, #110a08);
-  color: var(--accent, #e8d090);
-}
-
-/* --- Hamburger menu --- */
-.hamburger-wrap {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  z-index: 10;
-}
-
-.hamburger-menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 4px;
-  background: var(--card-bg, #111);
-  border: 1px solid var(--border, #2a2418);
-  border-radius: 4px;
-  min-width: 140px;
-  z-index: 100;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-}
-
-.hamburger-menu.open { display: block; }
-
-.hamburger-menu a {
-  display: block;
-  padding: 8px 14px;
-  color: var(--page-fg, #d4c5a9);
-  text-decoration: none;
-  font-size: 0.88em;
-  transition: background 0.1s;
-}
-
-.hamburger-menu a:hover {
-  background: var(--surface-bg, #1a1410);
-  color: var(--accent, #e8d090);
-}
-
-.hamburger-menu a + a {
-  border-top: 1px solid var(--border, #2a2418);
-}
-
 
 /* --- Responsive --- */
 @media (max-width: 1024px) {
@@ -610,43 +571,24 @@ body.resizing iframe {
   body.game-collapsed {
     grid-template-rows: auto 1fr;
   }
+  body.bar-hidden { grid-template-rows: 1fr 1fr; }
+  body.bar-hidden.source-collapsed,
+  body.bar-hidden.game-collapsed { grid-template-rows: 1fr; }
 
   #resize-handle { display: none; }
   .sidebar { display: none; }
 
-  .game-toolbar {
-    gap: 4px 8px;
-    padding: 6px 8px;
-    padding-right: 40px;
-    font-size: 12px;
-  }
+  .game-toolbar { padding: 4px 6px; gap: 2px 6px; }
+  .tb-btn, .view-toggle { padding: 3px 8px; }
 
-  .toolbar-label { display: none; }
-
-  .toolbar-selectors {
-    width: 100%;
-    gap: 4px 6px;
-  }
-
-  #game-select {
-    min-width: 0;
-    max-width: 45vw;
-  }
-
-  #volume-slider { width: 50px; }
-
-  .view-toggle .vt-label { display: none; }
+  /* The bar wraps here and Look and sound can land at its left edge, so the popover
+     hangs from the bar itself and spans it. */
+  .look-wrap { position: static; }
+  .look-panel { left: 6px; right: 6px; width: auto; max-width: none; margin-top: 0; }
 }
 
 @media (max-width: 480px) {
-  .game-toolbar {
-    font-size: 11px;
-    gap: 4px 6px;
-  }
-
-  #game-select { max-width: 55vw; font-size: 0.85em; }
-
-  #hub-select { font-size: 0.85em; }
+  .game-toolbar { font-size: 13px; }
 
   .sidebar-header .line-count { display: none; }
 }

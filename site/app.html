@@ -15,28 +15,31 @@
 </head>
 <body>
 
-<!-- ===== TOP TOOLBAR ===== -->
-<div class="game-toolbar">
-  <div class="toolbar-selectors">
-    <label for="hub-select" class="toolbar-label">Hub</label>
-    <select id="hub-select"></select>
-    <label for="game-select" class="toolbar-label">Game</label>
-    <select id="game-select"></select>
-    <div class="view-toggles" id="view-toggles">
-      <button class="view-toggle active" data-pane="game" title="Toggle game pane">&#9654;<span class="vt-label"> Game</span></button>
-      <button class="view-toggle active" data-pane="source" title="Toggle source pane">&lt;/&gt;<span class="vt-label"> Source</span></button>
-      <button class="view-toggle" data-pane="walkthrough" title="Toggle walkthrough pane">&#9776;<span class="vt-label"> Walk</span></button>
-      <button class="view-toggle" data-pane="tests" title="Toggle tests pane" style="display:none">&#10003;<span class="vt-label"> Tests</span></button>
-      <button class="view-toggle" data-pane="css" title="Toggle stylesheet pane" style="display:none">&#123;&#125;<span class="vt-label"> CSS</span></button>
-    </div>
-    <span class="look-group">
-      <label class="toolbar-label" id="theme-label">Theme</label>
-      <div id="theme-picker"></div>
-      <label class="crt-toggle" title="Scanlines over the game pane"><input type="checkbox" id="crt-toggle"> CRT ON</label>
-    </span>
+<!-- ===== TOP BAR: this game and its panels. Another game is chosen in the library (#143). ===== -->
+<div class="game-toolbar" id="game-toolbar">
+  <a class="tb-btn" id="library-link" href=".">&#8592; Library</a>
+  <h1 class="game-title" id="game-title"></h1>
+  <select id="version-select" aria-label="Version" hidden></select>
+  <span class="spacer"></span>
+  <div class="view-toggles" id="view-toggles" role="group" aria-label="Panels">
+    <button class="view-toggle" data-pane="game" aria-pressed="true" title="Show or hide the game" hidden>Game</button>
+    <button class="view-toggle" data-pane="source" aria-pressed="false">Source</button>
+    <button class="view-toggle" data-pane="walkthrough" aria-pressed="false">Walkthrough</button>
+    <button class="view-toggle" data-pane="tests" aria-pressed="false" style="display:none">Tests</button>
+    <button class="view-toggle" data-pane="css" aria-pressed="false" style="display:none">CSS</button>
   </div>
-  <span id="sound-controls" style="display:none;">
-    <button id="mute-btn" title="Toggle sound">
+  <div class="look-wrap">
+    <button class="tb-btn" id="look-btn" aria-expanded="false" aria-controls="look-panel">Look and sound</button>
+    <div class="look-panel" id="look-panel" hidden>
+      <div class="look-row">
+        <span id="theme-label">Look</span>
+        <div id="theme-picker"></div>
+      </div>
+      <label class="look-row crt-toggle" title="Scanlines over the game pane">CRT scanlines <input type="checkbox" id="crt-toggle"></label>
+      <div class="look-row" id="sound-controls" style="display:none;">
+        <span>Sound</span>
+        <span class="sound-set">
+        <button id="mute-btn" title="Toggle sound" aria-label="Mute">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <polygon points="6,9 2,9 2,15 6,15 11,19 11,5"/>
         <path class="sound-wave" d="M14,9.5 C14.8,10.3 15.3,11.1 15.3,12 C15.3,12.9 14.8,13.7 14,14.5"
@@ -49,17 +52,14 @@
           stroke="#aa9966" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
-    <input type="range" id="volume-slider" min="0" max="100" value="70" title="Volume">
-  </span>
-  <div class="hamburger-wrap">
-    <button class="tb-icon-btn" id="hamburger-btn" title="Menu">&#x2630;</button>
-    <div class="hamburger-menu" id="hamburger-menu">
-      <a id="library-link" href=".">Library</a>
-      <a id="game-landing-link" href="#" style="display:none">Game Page</a>
-      <a id="btn-fullpage" href="#">Full Page</a>
+        <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="Volume" title="Volume">
+        </span>
+      </div>
     </div>
   </div>
+  <button class="tb-btn" id="hide-bar-btn" title="Hide this bar and leave only the game">Hide bar</button>
 </div>
+<button class="show-bar" id="show-bar-btn" hidden>Show bar</button>
 
 <!-- ===== GAME PANE ===== -->
 <div id="game-pane">

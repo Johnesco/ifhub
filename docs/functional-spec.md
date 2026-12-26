@@ -15,7 +15,7 @@ IF Hub is a static site at https://johnesco.github.io/ifhub/ that shows interact
 | Page | File | Purpose |
 |---|---|---|
 | Landing page | `index.html` | collection rail, game cards with explicit launch modes, theme picker |
-| Player | `app.html` | game, source, walkthrough, tests and stylesheet in a resizable split view |
+| Player | `app.html` | one game under a thin bar, with its source, walkthrough, tests and stylesheet as optional panels in a resizable split view |
 | Walkthrough viewer | `walkthrough.html?game=<id>` | renders a game's walkthrough files; used by the player pane and standalone |
 
 Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards.json` plus `hubs.json`, resolving `?hub=`, filtering; a failed load shows a message instead of an empty page), `search.js` with `search.css` (the text search, §4, used by the player and the walkthrough viewer), and `crt.css` (the CRT scanlines, §5.4, used by the landing page and the player). The player's code is in `app.js` and `app.css`.
@@ -25,20 +25,26 @@ Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards
 - Fetches `cards.json` and `hubs.json`. The masthead holds the title, a one-line description and, on its own line beneath them, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) with the CRT ON checkbox (§5.4) beside it. That line sits in the same place for every theme; beside the title in a wrapping row, it used to move with the chrome font.
 - Collections are the primary navigation: a rail of chips built from `hubs.json`, one per collection, each showing how many games it holds. The active collection's description appears under the rail and the page title becomes "<collection> — IF Hub". The active collection is in the URL as `?hub=<id>` (bare path for "all"); switching uses `history.pushState` and re-renders in place, and back and forward restore it.
 - Cards fill a responsive grid (columns of at least 320px), sorted by title. A card shows the title (linking to the game's landing page), badges for the engine and, when any version has them, sound and tests, the author line, the description, and for a versioned group a Version pulldown: the primary first, then the other versions newest first. One pulldown keeps every card the same shape however many versions a group has; as a row of chips, Family Zoo's seventeen took most of its card.
-- Launch controls follow the selected version: **Play** opens the game's own `playUrl` fullscreen; **Open in Hub** opens the player on `game+source`; Source, Walkthrough and Tests links open the player on that view and appear only when the version has the file. Player links carry `&hub=<id>` so the player's game selector stays within the collection.
+- Launch controls follow the selected version: **Play** opens the game's own `playUrl` fullscreen; **Open in Hub** opens the player on `game+source`; Source, Walkthrough and Tests links open the player on that view and appear only when the version has the file. Player links carry `&hub=<id>` so the player's Library link comes back to the same collection.
 - A short "about" paragraph and a one-line credits row close the page.
 
 ### 2.2 Player (`app.html`)
 
-URL parameters: `?game=<id>` (default: first game), `?hub=<id>` (restrict the game selector to a collection), `?view=<panes>` (for example `game+source`, `walkthrough`), `?theme=<id>`, `?crt=1` (scanlines over the game pane, §5.4).
+URL parameters: `?game=<id>` (default: first game), `?view=<panes>` (for example `game+source`, `walkthrough`), `?theme=<id>`, `?crt=1` (scanlines over the game pane, §5.4), `?bar=0` (the bar hidden), `?hub=<id>` (the collection the Library link returns to; it no longer filters anything in the player).
 
-The address bar is always a shareable link to what is on screen: every game, view, style, collection or CRT change rewrites those parameters with `history.replaceState` (not `pushState`, because the game iframe adds its own history entries). Defaults stay out of the URL: the game-only view, the Classic theme, the "all" collection, and CRT off. An overlay game shows its own overlay but keeps the `theme` it arrived with, so switching to a non-overlay game applies it.
+The address bar is always a shareable link to what is on screen: every version, view, style, CRT or bar change rewrites those parameters with `history.replaceState` (not `pushState`, because the game iframe adds its own history entries). Defaults stay out of the URL: the game-only view, the Classic theme, the "all" collection, CRT off, and the bar shown. An overlay game shows its own overlay but keeps the `theme` it arrived with, so switching to a non-overlay game applies it.
 
-Toolbar: Library link (keeps the collection filter), Collection selector (re-filters the game selector in place with `history.replaceState`), Game selector, Style dropdown (§5.2) with the CRT ON checkbox beside it — the two wrap as one unit, so they stay on one line — sound controls (§6, shown only when the game reports sound), and the view toggles Game, Source, Walk, Tests, CSS.
+The player holds one game. There is no collection or game selector: another game is chosen in the library, which the Library link returns to.
 
-View switching: Game toggles independently. Source, Walk, Tests and CSS are mutually exclusive, and clicking the active one collapses the side pane. The combination is written to `?view=`. Tests appears only for games with `testsUrl` and CSS only for games with `styleUrl`; a `?view=css` link to a game without one opens Source.
+Bar, in order: the Library link (keeps the collection filter); the game's title; a Version menu, only when the game belongs to a version group (§3.2), listing the primary first and then the other versions newest first, and loading the chosen one in place; the panel buttons Source, Walkthrough, Tests and CSS; **Look and sound**; **Hide bar**. For a version group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
 
-Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the toolbar.
+Look and sound is a popover holding the Style dropdown (§5.2), the CRT scanlines checkbox (§5.4) and the sound controls (§6, shown only when the game reports sound). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
+
+Hide bar removes the bar so the game has the whole window, and leaves a small Show bar tab at the top right. The state is `?bar=0`, so a link or a reload keeps it. It replaces the old Full Page link to the game's bare `play.html`.
+
+Panels: the game opens alone. Source, Walkthrough, Tests and CSS are mutually exclusive and open beside it; clicking the open one closes it. A button appears only when the game has that file: Walkthrough needs `walkthroughUrl`, Tests `testsUrl`, CSS `styleUrl`. While a panel is open a Game button appears before them; turning it off gives the panel the full width, which is what a `?view=source` link opens. The combination is written to `?view=`. A link to a panel the game lacks opens Source.
+
+Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look and sound popover spans its width.
 
 Panes:
 
