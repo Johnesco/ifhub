@@ -14,18 +14,24 @@ IF Hub is a static site at https://johnesco.github.io/ifhub/ that shows interact
 
 | Page | File | Purpose |
 |---|---|---|
-| Landing page | `index.html` | collection rail, game cards with explicit launch modes, theme picker |
+| Library | `index.html` | one list of games in two shelves, rows that open in place, search, an Engine filter, theme picker |
 | Player | `app.html` | one game under a thin bar, with its source, walkthrough, tests and stylesheet as optional panels in a resizable split view |
 | Walkthrough viewer | `walkthrough.html?game=<id>` | renders a game's walkthrough files; used by the player pane and standalone |
 
 Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards.json` plus `hubs.json`, resolving `?hub=`, filtering; a failed load shows a message instead of an empty page), `search.js` with `search.css` (the text search, §4, used by the player and the walkthrough viewer), and `crt.css` (the CRT scanlines, §5.4, used by the landing page and the player). The player's code is in `app.js` and `app.css`.
 
-### 2.1 Landing page
+### 2.1 Library
 
-- Fetches `cards.json` and `hubs.json`. The masthead holds the title, a one-line description and, on its own line beneath them, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) with the CRT ON checkbox (§5.4) beside it. That line sits in the same place for every theme; beside the title in a wrapping row, it used to move with the chrome font.
-- Collections are the primary navigation: a rail of chips built from `hubs.json`, one per collection, each showing how many games it holds. The active collection's description appears under the rail and the page title becomes "<collection> — IF Hub". The active collection is in the URL as `?hub=<id>` (bare path for "all"); switching uses `history.pushState` and re-renders in place, and back and forward restore it.
-- Cards fill a responsive grid (columns of at least 320px), sorted by title. A card shows the title (linking to the game's landing page), badges for the engine and, when any version has them, sound and tests, the author line, the description, and for a group a pulldown named for its kind (§3.2): Version (the primary first, then the other versions newest first), Step (first step first, the finished game last) or Engine (the primary first). The engine badge follows the selected member. In a collection, a group is shown when any member matches the filter, and opens on the first member that does, so Ink Stories shows Cloak of Darkness on its Ink edition. One pulldown keeps every card the same shape however many versions a group has; as a row of chips, Family Zoo's seventeen took most of its card.
-- Launch controls follow the selected version: **Play** opens the game's own `playUrl` fullscreen; **Open in Hub** opens the player on `game+source`; Source, Walkthrough and Tests links open the player on that view and appear only when the version has the file. Player links carry `&hub=<id>` so the player's Library link comes back to the same collection.
+`index.html` is one list of games: a row per game or group, a Play button on each, and a row that opens in place to say more. It has no collections rail and no cards.
+
+- Fetches `cards.json` and `hubs.json`. The masthead holds the title and a one-line description, then the controls: a search box, an Engine filter, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) and the CRT checkbox (§5.4). CRT draws its scanlines over the whole page.
+- Two shelves, each sorted by title: **Games**, then **Demos and tutorials**. A game is on the second shelf when its tags include `demo` or `tutorial` (for a group, the primary's tags). A shelf with no rows is not shown.
+- A row shows the title, one line (the first sentence of `description`), a cue and **Play**. Clicking the title, the line or the cue opens the row; one row is open at a time. The cue reads "About" for a single game, "5 versions", "17 steps" or "3 engines" for a group (§3.2), and "Close" while the row is open.
+- An open row shows the full description (when it is longer than the row's line), a credit line (the author, then the engines), and for a group its members as links into the player: versions with the primary first and then newest first; steps numbered in order ("3. Scenery", from the label "v03 — Scenery") with the finished game last; engine editions as equals. A member shows its own description when it differs from the group's.
+- **Play** is the only way into a game and opens the player (§2.2) on the game alone. For a group it opens the primary, or the first step of a tutorial, where the button reads **Start**; with a filter on, it opens the first member that matches. The library no longer links to a game's bare `play.html`, to its landing page, or straight to a panel.
+- Search matches the title, description, author and member labels. The Engine filter lists the engines present, with every BASIC dialect under "BASIC"; a group matches when any member does, so Ink still finds Cloak of Darkness and plays its Ink edition. When nothing matches, a line says so.
+- The address bar is always a link to what is shown: `?q=<text>`, `?engine=<key>` and `#<id>` for the open row, written with `history.replaceState`. Opening a link with `#<id>` opens that row and scrolls to it.
+- Old collection links still work. `?hub=<id>` for an engine collection becomes the Engine filter (`?hub=ink` is rewritten to `?engine=ink`). For a tag collection it narrows the list as before, the page title becomes "<collection> — IF Hub", and a line above the list says "Showing the <collection> collection" with a link that shows all games. `hubs.json` (§3.3) is kept for these links; nothing on the page lists the collections.
 - A short "about" paragraph and a one-line credits row close the page.
 
 ### 2.2 Player (`app.html`)
@@ -62,7 +68,7 @@ Looks `?game=<id>` up in `games.json`, takes the game folder from `walkthroughUr
 
 ### 2.4 Per-game pages (served in place)
 
-A game repo publishes `play.html` (its own player), `index.html` (a landing page the hub writes once, linking Play plus the hub's Source and Walkthrough views), its raw source file, its walkthrough text files, and optionally the stylesheet named by `style =`. Player pages include `theme-listener.js` so hub themes apply (§5.3). The full contract is in `docs/publishing.md`.
+A game repo publishes `play.html` (its own player), `index.html` (a landing page the hub writes once, linking Play plus the hub's Source and Walkthrough views; it is the game's front door on its own site, for visitors who arrive there directly, and the library does not link to it), its raw source file, its walkthrough text files, and optionally the stylesheet named by `style =`. Player pages include `theme-listener.js` so hub themes apply (§5.3). The full contract is in `docs/publishing.md`.
 
 ## 3. Data
 
@@ -88,7 +94,7 @@ One entry per game, generated from its `ifhub.conf`. URL fields are emitted only
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
 
 A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
 
@@ -101,7 +107,7 @@ A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
 
 ### 3.3 `hubs.json`
 
-The list of collections: `id`, `title`, `description`, and `filter`, which is `{ "engine": ... }`, `{ "tag": ... }`, both (AND), or `null` for everything.
+The list of collections, kept so old `?hub=<id>` links resolve (§2.1) and so the player's Library link can return to one: `id`, `title`, `description`, and `filter`, which is `{ "engine": ... }`, `{ "tag": ... }`, both (AND), or `null` for everything.
 
 ## 4. Source viewer
 
