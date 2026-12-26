@@ -410,9 +410,9 @@
   {
     "id": "larva",
     "base": "larva",
-    "title": "Larva",
+    "title": "Fifty Ways to Leave Your Larva",
     "meta": "An Inform 7 Tutorial",
-    "description": "An Inform 7 tutorial game.",
+    "description": "One room, a wasp, and a drone. Try to kiss or hit either of them and each answers with an insult assembled from interchangeable parts. An example from the Inform 7 manual that shows how text properties work.",
     "playUrl": "/larva/play.html",
     "landingUrl": "/larva/",
     "engine": "inform7",
