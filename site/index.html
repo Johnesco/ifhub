@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>IF Hub &mdash; Interactive Fiction Player</title>
+<title>IF Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- shared first, so this page's own styles below can override it -->
 <link rel="stylesheet" href="crt.css">
@@ -28,14 +28,15 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 
 .page { max-width: 1120px; margin: 0 auto; }
 
-/* ---------- masthead ---------- */
+/* ---------- masthead: title, then search, engine, look ---------- */
 .masthead {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 22px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  margin-bottom: 30px;
 }
+.masthead .name { flex: 1 1 280px; }
 .masthead h1 {
   margin: 0;
   font-size: 1.9em;
@@ -49,24 +50,33 @@ a:focus-visible, button:focus-visible, select:focus-visible {
   color: var(--muted, #aa9966);
   font-style: italic;
 }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.controls input[type="search"],
+.controls select {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.95rem;
+  background: var(--input-bg, #1a1610);
+  color: var(--input-fg, #d4c5a9);
+  border: 1px solid var(--border, #2a2418);
+  border-radius: 4px;
+}
+.controls input[type="search"] { width: 220px; max-width: 100%; }
+.controls input::placeholder { color: var(--muted, #aa9966); opacity: 1; }
 .look {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8em;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--dim, #887755);
+  font-size: 0.9em;
+  color: var(--muted, #aa9966);
   white-space: nowrap;
-}
-/* Look and CRT share one line under the tagline, for every theme. Beside the
-   title in a wrapping row, Look moved with the chrome font: top right for a
-   narrow one like VT323, down to the left for a wide one. */
-.look-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 20px;
 }
 .look.crt { cursor: pointer; }
 .look.crt input {
@@ -76,180 +86,131 @@ a:focus-visible, button:focus-visible, select:focus-visible {
   accent-color: var(--accent, #e8d090);
   cursor: pointer;
 }
-.look select {
-  font: inherit;
-  font-family: var(--font-family, Georgia, "Times New Roman", serif);
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.95rem;
-  padding: 5px 8px;
-  background: var(--input-bg, #1a1610);
-  color: var(--input-fg, #d4c5a9);
-  border: 1px solid var(--border, #2a2418);
-  border-radius: 4px;
-}
+input:focus-visible { outline: 2px solid var(--accent, #e8d090); outline-offset: 2px; }
 
-/* ---------- collection rail: the page's spine ---------- */
-.rail {
+/* ---------- an old ?hub= link: say what is being shown ---------- */
+.notice { margin: 0 0 18px; color: var(--muted, #aa9966); }
+.notice[hidden] { display: none; }
+
+/* ---------- shelves: one row per game ---------- */
+.shelf { margin-bottom: 34px; }
+.shelf[hidden] { display: none; }
+.shelf h2 {
+  margin: 0 0 8px;
+  font-size: 1.05em;
+  font-weight: normal;
+  color: var(--muted, #aa9966);
+}
+.row { border-top: 1px solid var(--border, #2a2418); scroll-margin-top: 12px; }
+.shelf .row:last-child { border-bottom: 1px solid var(--border, #2a2418); }
+.row-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 14px 0;
-  border-top: 1px solid var(--border, #2a2418);
-  border-bottom: 1px solid var(--border, #2a2418);
-}
-.chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 6px 12px;
-  font: inherit;
-  font-size: 0.88em;
-  color: var(--page-fg, #d4c5a9);
-  background: var(--surface-bg, #1a1610);
-  border: 1px solid var(--border, #2a2418);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-.chip:hover { border-color: var(--border-hover, #4a4030); }
-.chip[aria-pressed="true"] {
-  background: var(--active-tab-bg, #e8d090);
-  color: var(--active-tab-fg, #0a0a0a);
-  border-color: var(--active-tab-bg, #e8d090);
-}
-.chip-count {
-  font-size: 0.78em;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-.blurb {
-  margin: 12px 0 26px;
-  min-height: 1.5em;
-  color: var(--muted, #aa9966);
-}
-
-/* ---------- card grid ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 18px;
-}
-.game-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 20px 16px;
-  background: var(--card-bg, #111);
-  border: 1px solid var(--card-border, #1e1a14);
-  border-radius: 6px;
-}
-.card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.card-head h3 {
-  margin: 0;
-  font-size: 1.15em;
-  line-height: 1.25;
-  color: var(--heading-fg, #e8d8b0);
-  text-wrap: balance;
-}
-.card-head h3 a { color: inherit; text-decoration: none; }
-.card-head h3 a:hover { text-decoration: underline; }
-.badges { display: flex; gap: 6px; flex-shrink: 0; }
-.badge {
-  font-size: 0.68em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 3px;
-  background: var(--badge-bg, #1e1a14);
-  color: var(--badge-fg, #aa9966);
-  white-space: nowrap;
-}
-.game-meta {
-  margin: -4px 0 0;
-  font-size: 0.85em;
-  font-style: italic;
-  color: var(--muted, #aa9966);
-}
-.game-desc { margin: 0; font-size: 0.93em; max-width: 60ch; }
-
-/* A versioned group picks its version from one pulldown. As a row of chips it
-   grew with every version: Family Zoo's seventeen took 488px of a 789px card,
-   and the grid stretched the card beside it to match (#139). */
-.versions {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-  min-width: 0;
+  gap: 4px 18px;
+  padding: 6px 0;
 }
-.versions .label {
-  font-size: 0.7em;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dim, #887755);
-  align-self: center;
-  margin-right: 2px;
-}
-.vselect {
+.row button {
   font: inherit;
-  font-size: 0.85em;
-  padding: 4px 8px;
-  background: var(--input-bg, #1a1610);
-  color: var(--input-fg, #d4c5a9);
-  border: 1px solid var(--border, #2a2418);
+  color: inherit;
+  background: transparent;
+  border: 0;
   border-radius: 4px;
   cursor: pointer;
-  /* A long version name must not push past the card, least of all under a
-     wide chrome font; the list that opens still shows every name in full. */
-  min-width: 0;
+}
+.row-main {
+  flex: 1 1 440px;
   max-width: 100%;
-}
-
-.launch {
-  margin-top: auto;
-  padding-top: 10px;
+  min-height: 44px;
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 8px;
+  text-align: left;
 }
-.btn {
-  display: inline-block;
-  padding: 7px 16px;
-  font-size: 0.88em;
+.row-main .t {
+  flex: 0 1 225px;
+  font-size: 1.2em;
+  line-height: 1.25;
   font-weight: bold;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  border-radius: 4px;
-  border: 1px solid transparent;
+  color: var(--heading-fg, #e8d8b0);
 }
-.btn-primary {
+.row-main .line { flex: 1 1 290px; line-height: 1.4; }
+.row button.row-cue {
+  flex: 0 0 auto;
+  min-width: 96px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 6px;
+  font-size: 0.92em;
+  text-align: right;
+  color: var(--accent, #e8d090);
+}
+.row-main:hover, .row-cue:hover, .member:hover { background: var(--card-bg, #111); }
+.row-main:hover .t, .member:hover .t {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.btn-play {
+  flex: 0 0 auto;
+  min-width: 76px;
+  height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  text-decoration: none;
   background: var(--btn-bg, #e8d090);
   color: var(--btn-fg, #0a0a0a);
+  border-radius: 4px;
 }
-.btn-primary:hover { background: var(--btn-hover-bg, #ffe8a0); }
-.btn-secondary {
-  color: var(--accent, #e8d090);
-  border-color: var(--border-hover, #4a4030);
-  background: transparent;
-}
-.btn-secondary:hover { border-color: var(--accent, #e8d090); }
-.views {
-  font-size: 0.82em;
-  color: var(--dim, #887755);
+.btn-play:hover { background: var(--btn-hover-bg, #ffe8a0); }
+
+/* an open row: what the game is, and the members of its group */
+.row-body {
   display: flex;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: 24px 48px;
+  padding: 6px 8px 30px;
 }
-.views a { color: var(--muted, #aa9966); text-decoration: none; }
-.views a:hover { color: var(--accent, #e8d090); text-decoration: underline; }
+.row-body[hidden] { display: none; }
+.row-about {
+  flex: 1 1 380px;
+  min-width: 0;
+  max-width: 620px;
+  font-size: 1.05em;
+}
+.row-about p { margin: 0 0 12px; }
+.row-about .credit { font-size: 0.88em; color: var(--muted, #aa9966); }
+.members { flex: 1 1 340px; min-width: 0; }
+.members.steps { flex-basis: 100%; }
+.members h3 {
+  margin: 0 0 8px;
+  font-size: 0.92em;
+  font-weight: normal;
+  color: var(--muted, #aa9966);
+}
+.member-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  column-gap: 20px;
+}
+.member {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  text-decoration: none;
+  color: var(--page-fg, #d4c5a9);
+  border-top: 1px solid var(--border, #2a2418);
+}
+.member .t { font-weight: bold; color: var(--accent, #e8d090); }
+.member .d { font-size: 0.88em; line-height: 1.4; }
 .empty { color: var(--muted, #aa9966); font-style: italic; }
+.empty[hidden] { display: none; }
 
 /* ---------- footer ---------- */
 .about {
@@ -270,16 +231,14 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 @media (max-width: 600px) {
   body { padding: 24px 14px 48px; }
   .masthead h1 { font-size: 1.55em; }
-  .game-card { padding: 16px; }
-  .launch .btn { flex: 1 1 auto; text-align: center; }
+  .controls input[type="search"] { flex: 1 1 100%; width: auto; }
+  .row-main { padding: 8px 4px; }
+  .row-body { padding: 4px 4px 24px; }
 }
 /* CRT over the whole page: fixed to the viewport, above everything, taking no
    pointer input. crt.css draws the lines; themes.js sizes them. */
 #crt-overlay { position: fixed; z-index: 1000; }
 
-@media (prefers-reduced-motion: reduce) {
-  .chip { transition: none; }
-}
 </style>
 <script src="themes.js"></script>
 <script src="hub.js"></script>
@@ -290,20 +249,31 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 <div class="page">
 
 <header class="masthead">
-  <div>
+  <div class="name">
     <h1 id="hub-title">IF Hub</h1>
     <p class="thesis">Text adventures in the browser, with their source and walkthroughs beside them.</p>
   </div>
-  <div class="look-row">
+  <div class="controls">
+    <input type="search" id="search" aria-label="Search games" placeholder="Search games" autocomplete="off">
+    <select id="engine" aria-label="Engine"><option value="">Any engine</option></select>
     <label class="look">Look <select id="theme-select" aria-label="Visual theme"></select></label>
-    <label class="look crt" title="Scanlines over the game pane"><input type="checkbox" id="crt-toggle"> CRT ON</label>
+    <label class="look crt" title="Scanlines over the page"><input type="checkbox" id="crt-toggle"> CRT</label>
   </div>
 </header>
 
-<nav class="rail" id="rail" aria-label="Collections"></nav>
-<p class="blurb" id="blurb"></p>
+<p class="notice" id="notice" hidden></p>
 
-<div class="grid" id="games"></div>
+<main id="games">
+  <section class="shelf" id="shelf-games" aria-labelledby="shelf-games-h">
+    <h2 id="shelf-games-h">Games</h2>
+    <div class="rows"></div>
+  </section>
+  <section class="shelf" id="shelf-demos" aria-labelledby="shelf-demos-h">
+    <h2 id="shelf-demos-h">Demos and tutorials</h2>
+    <div class="rows"></div>
+  </section>
+  <p class="empty" id="empty" hidden>No games match. Clear the search or choose another engine.</p>
+</main>
 
 <section class="about">
   <p>Every game runs in your browser through its engine's own web player, from Inform 7 and the original Infocom Z-machine to Ink, Rez and 1980s BASIC. Each game is its own site on GitHub Pages; the hub loads it in place and shows its source and walkthrough beside it. Pick a look to restyle the whole hub after a classic home computer.</p>
@@ -313,41 +283,213 @@ a:focus-visible, button:focus-visible, select:focus-visible {
 </div>
 
 <script>
+/* The library (#144): one list, a row per game or group. A row opens in place to say what
+   the game is and to list its versions, steps or engine editions. Play is the only way in,
+   and it goes to the player. State lives in the URL: ?q= and ?engine= for the filters,
+   #<id> for the open row. */
 loadHubData('cards.json').then(function(data) {
   var cards = data.entries;
   var hubs = data.hubs;
-  var rail = document.getElementById('rail');
-  var blurb = document.getElementById('blurb');
-  var grid = document.getElementById('games');
-  var defaultBlurb = 'Every game listed here, across every engine.';
 
-  var ENGINE_NAMES = { inform7: 'Inform 7', zmachine: 'Z-machine', ink: 'Ink', rez: 'Rez',
-                       wwwbasic: 'BASIC', applesoft: 'Applesoft', bwbasic: 'BASIC', qbjc: 'BASIC',
-                       sharpee: 'Sharpee' };
+  // The Engine filter groups every BASIC dialect under one name.
+  var ENGINE_GROUP = { wwwbasic: 'basic', applesoft: 'basic', bwbasic: 'basic', qbjc: 'basic', jsdos: 'basic' };
+  var ENGINE_NAMES = { basic: 'BASIC', inform7: 'Inform 7', ink: 'Ink', rez: 'Rez',
+                       sharpee: 'Sharpee', zmachine: 'Z-machine' };
+  function engineKey(e) { return ENGINE_GROUP[e] || e; }
+  function engineName(e) { var k = engineKey(e); return ENGINE_NAMES[k] || k; }
+
+  // What a group's members are called, by its kind (#145).
+  var GROUP_HEADINGS = { versions: 'Versions, newest first', steps: 'Steps, in order',
+                         editions: 'The same game in each engine' };
+  var GROUP_NOUNS = { versions: 'versions', steps: 'steps', editions: 'engines' };
+  // The second shelf: anything tagged as a demo or a tutorial.
+  var DEMO_TAGS = ['demo', 'tutorial'];
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // Collection rail: one chip per collection, with how many games it holds.
-  hubs.forEach(function(h) {
-    var n = cards.filter(function(c) { return matchesHub(c, h); }).length;
-    var chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip';
-    chip.dataset.hub = h.id;
-    chip.setAttribute('aria-pressed', 'false');
-    chip.innerHTML = esc(h.title) + ' <span class="chip-count">' + n + '</span>';
-    chip.addEventListener('click', function() {
-      history.pushState({ hub: h.id }, '', h.id === 'all' ? location.pathname : '?hub=' + h.id);
-      render();
+  // The row's one line: the first sentence of the description.
+  function firstSentence(text) {
+    var m = /^[\s\S]*?[.!?](?=\s|$)/.exec(text || '');
+    return m ? m[0] : (text || '');
+  }
+
+  // A card as the list needs it: its members in reading order, each with its engine and tags.
+  function model(card) {
+    var kind = card.versions ? (card.groupKind || 'versions') : '';
+    var primary = { id: card.id, label: card.primaryLabel || 'Current', description: '',
+                    engine: card.engine, tags: card.tags || [], primary: true };
+    var rest = (card.versions || []).map(function(v) {
+      return { id: v.id, label: v.label, engine: v.engine || card.engine, tags: v.tags || card.tags || [],
+               description: v.description && v.description !== card.description ? v.description : '' };
     });
-    rail.appendChild(chip);
+    var members = kind === 'steps' ? rest.concat([primary]) : [primary].concat(rest);
+    var step = 0;
+    members.forEach(function(m) {
+      // "v03 — Scenery" reads "3. Scenery" in a numbered list of steps
+      if (kind === 'steps' && !m.primary) m.label = (++step) + '. ' + m.label.replace(/^v\d+\s*[—–-]\s*/, '');
+    });
+    var engines = [];
+    members.forEach(function(m) {
+      var n = engineName(m.engine);
+      if (engines.indexOf(n) === -1) engines.push(n);
+    });
+    return {
+      card: card, kind: kind, members: members, engines: engines,
+      demo: (card.tags || []).some(function(t) { return DEMO_TAGS.indexOf(t) !== -1; }),
+      text: [card.title, card.description, card.meta].concat(members.map(function(m) { return m.label; }))
+              .join(' ').toLowerCase()
+    };
+  }
+  var models = cards.map(model).sort(function(a, b) { return a.card.title.localeCompare(b.card.title); });
+
+  // ----- state, from the URL -----
+  var params = new URLSearchParams(location.search);
+  var state = { q: params.get('q') || '', engine: params.get('engine') || '', hub: null,
+                open: decodeURIComponent(location.hash.slice(1)) };
+  // An old collection link (?hub=<id>): an engine collection becomes the Engine filter; a
+  // tag collection still narrows the list, and a line above it says so.
+  var oldHub = resolveHub(hubs).activeHub;
+  if (oldHub && oldHub.filter) {
+    if (oldHub.filter.engine && !oldHub.filter.tag) {
+      if (!state.engine) state.engine = engineKey(oldHub.filter.engine);
+    } else {
+      state.hub = oldHub;
+    }
+  }
+
+  var search = document.getElementById('search');
+  var engineSel = document.getElementById('engine');
+  var notice = document.getElementById('notice');
+  var keys = [];
+  models.forEach(function(m) {
+    m.members.forEach(function(x) {
+      var k = engineKey(x.engine);
+      if (keys.indexOf(k) === -1) keys.push(k);
+    });
+  });
+  keys.sort(function(a, b) { return (ENGINE_NAMES[a] || a).localeCompare(ENGINE_NAMES[b] || b); });
+  keys.forEach(function(k) {
+    var o = document.createElement('option');
+    o.value = k;
+    o.textContent = ENGINE_NAMES[k] || k;
+    engineSel.appendChild(o);
+  });
+  if (keys.indexOf(state.engine) === -1) state.engine = '';
+  search.value = state.q;
+  engineSel.value = state.engine;
+
+  function memberMatches(x) {
+    if (state.engine && engineKey(x.engine) !== state.engine) return false;
+    return !state.hub || matchesHub(x, state.hub);
+  }
+  // Play opens the member the filters point at; failing that the first step of a
+  // tutorial, or the primary of anything else.
+  function playTarget(m) {
+    var hit = (state.engine || state.hub) ? m.members.filter(memberMatches)[0] : null;
+    return hit || (m.kind === 'steps' ? m.members[0] : m.members.filter(function(x) { return x.primary; })[0]);
+  }
+  function playerUrl(id) { return 'app.html?game=' + encodeURIComponent(id); }
+
+  function syncUrl() {
+    var p = new URLSearchParams();
+    if (state.hub) p.set('hub', state.hub.id);
+    if (state.q) p.set('q', state.q);
+    if (state.engine) p.set('engine', state.engine);
+    var qs = p.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') +
+                         (state.open ? '#' + encodeURIComponent(state.open) : ''));
+  }
+
+  function rowHtml(m) {
+    var c = m.card, open = state.open === c.id, n = m.members.length;
+    var cue = open ? 'Close' : (m.kind ? n + ' ' + GROUP_NOUNS[m.kind] : 'About');
+    var cueLabel = (open ? 'Close ' : 'About ') + c.title + (m.kind ? ', ' + n + ' ' + GROUP_NOUNS[m.kind] : '');
+    var bodyId = 'about-' + c.id;
+    var membersHtml = '';
+    if (m.kind) {
+      membersHtml =
+        '<div class="members ' + m.kind + '">' +
+          '<h3>' + GROUP_HEADINGS[m.kind] + '</h3>' +
+          '<div class="member-grid">' +
+          m.members.map(function(x) {
+            return '<a class="member" href="' + playerUrl(x.id) + '">' +
+                     '<span class="t">' + esc(x.label) + '</span>' +
+                     (x.description ? '<span class="d">' + esc(x.description) + '</span>' : '') +
+                   '</a>';
+          }).join('') +
+          '</div>' +
+        '</div>';
+    }
+    return '<article class="row" id="g-' + esc(c.id) + '" data-id="' + esc(c.id) + '">' +
+      '<div class="row-head">' +
+        '<button type="button" class="row-main" data-toggle aria-expanded="' + open + '" aria-controls="' + esc(bodyId) + '">' +
+          '<span class="t">' + esc(c.title) + '</span>' +
+          '<span class="line">' + esc(firstSentence(c.description)) + '</span>' +
+        '</button>' +
+        '<button type="button" class="row-cue" data-toggle aria-label="' + esc(cueLabel) + '">' + cue + '</button>' +
+        '<a class="btn-play" href="' + playerUrl(playTarget(m).id) + '" aria-label="Play ' + esc(c.title) + '">' +
+          (m.kind === 'steps' ? 'Start' : 'Play') + '</a>' +
+      '</div>' +
+      '<div class="row-body" id="' + esc(bodyId) + '"' + (open ? '' : ' hidden') + '>' +
+        '<div class="row-about">' +
+          // a one-sentence description is already the row's line
+          (c.description !== firstSentence(c.description) ? '<p>' + esc(c.description) + '</p>' : '') +
+          '<p class="credit">' + esc([c.meta, m.engines.join(', ')].filter(Boolean).join('. ')) + '</p>' +
+        '</div>' +
+        membersHtml +
+      '</div>' +
+    '</article>';
+  }
+
+  function render() {
+    var q = state.q.trim().toLowerCase();
+    var hit = models.filter(function(m) {
+      return m.members.some(memberMatches) && m.text.indexOf(q) !== -1;
+    });
+    [['shelf-games', false], ['shelf-demos', true]].forEach(function(s) {
+      var rows = hit.filter(function(m) { return m.demo === s[1]; });
+      var el = document.getElementById(s[0]);
+      el.hidden = !rows.length;
+      el.querySelector('.rows').innerHTML = rows.map(rowHtml).join('');
+    });
+    document.getElementById('empty').hidden = hit.length > 0;
+    notice.hidden = !state.hub;
+    if (state.hub) {
+      notice.innerHTML = 'Showing the ' + esc(state.hub.title) + ' collection. ' +
+                         '<a href="index.html" id="show-all">Show all games</a>';
+    }
+    document.title = state.hub ? state.hub.title + ' — IF Hub' : 'IF Hub';
+  }
+
+  document.getElementById('games').addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-toggle]');
+    if (!btn) return;
+    var id = btn.closest('.row').dataset.id;
+    var wasMain = btn.classList.contains('row-main');
+    state.open = state.open === id ? '' : id;     // one row open at a time
+    syncUrl();
+    render();
+    var row = document.getElementById('g-' + id);
+    if (row) row.querySelector(wasMain ? '.row-main' : '.row-cue').focus();
+  });
+  search.addEventListener('input', function() { state.q = search.value; syncUrl(); render(); });
+  engineSel.addEventListener('change', function() { state.engine = engineSel.value; syncUrl(); render(); });
+  notice.addEventListener('click', function(e) {
+    if (e.target.id !== 'show-all') return;
+    e.preventDefault();
+    state.hub = null;
+    syncUrl();
+    render();
+  });
+  window.addEventListener('hashchange', function() {
+    state.open = decodeURIComponent(location.hash.slice(1));
+    render();
   });
 
-  window.addEventListener('popstate', render);
   wireThemeSelect(document.getElementById('theme-select'));
-  // CRT ON draws scanlines over this page too, not only in the player (#137).
+  // CRT draws scanlines over this page too, not only in the player (#137).
   function applyCrt() {
     document.body.classList.toggle('crt-on', getCrt());
     if (getCrt()) alignCrtOverlay(document.getElementById('crt-overlay'));
@@ -356,109 +498,11 @@ loadHubData('cards.json').then(function(data) {
   window.addEventListener('resize', applyCrt);   // zoom changes the pixel ratio
   applyCrt();
 
-  function versionOptions(card) {
-    var primary = { id: card.id, label: card.primaryLabel || 'Current', playUrl: card.playUrl,
-                    sourceUrl: card.sourceUrl || '', walkthroughUrl: card.walkthroughUrl || '',
-                    testsUrl: card.testsUrl || '', sound: !!card.sound,
-                    engine: card.engine, tags: card.tags || [] };
-    var rest = (card.versions || []).map(function(v) {
-      return { id: v.id, label: v.label, playUrl: v.playUrl, sourceUrl: v.sourceUrl || '',
-               walkthroughUrl: v.walkthroughUrl || '', testsUrl: v.testsUrl || '', sound: !!v.sound,
-               engine: v.engine || card.engine, tags: v.tags || card.tags || [] };
-    });
-    // Steps read first to last, with the finished game after them (#145).
-    return card.groupKind === 'steps' ? rest.concat([primary]) : [primary].concat(rest);
-  }
-
-  // What a group's menu is called, by its kind (#145).
-  var GROUP_MENU_NAMES = { versions: 'Version', steps: 'Step', editions: 'Engine' };
-
-  function render() {
-    var activeHub = resolveHub(hubs).activeHub || hubs[0];
-    var hubQuery = activeHub.id !== 'all' ? '&hub=' + encodeURIComponent(activeHub.id) : '';
-
-    rail.querySelectorAll('.chip').forEach(function(chip) {
-      chip.setAttribute('aria-pressed', chip.dataset.hub === activeHub.id ? 'true' : 'false');
-    });
-    blurb.textContent = activeHub.id === 'all' ? defaultBlurb : activeHub.description;
-    document.title = (activeHub.id === 'all' ? 'IF Hub' : activeHub.title + ' — IF Hub');
-
-    // A group is shown when any member matches, so an engine collection still finds
-    // an edition that is not the group's primary (#145).
-    var shown = cards.filter(function(c) {
-      return versionOptions(c).some(function(o) { return matchesHub(o, activeHub); });
-    });
-    shown.sort(function(a, b) { return a.title.localeCompare(b.title); });
-    grid.innerHTML = '';
-    if (!shown.length) {
-      grid.innerHTML = '<p class="empty">No games in this collection yet.</p>';
-      return;
-    }
-
-    shown.forEach(function(card) {
-      var opts = versionOptions(card);
-      var anySound = opts.some(function(o) { return o.sound; });
-      var anyTests = opts.some(function(o) { return o.testsUrl; });
-      var menuName = GROUP_MENU_NAMES[card.groupKind] || 'Version';
-      // Open on the first member the collection matches; the finished game otherwise.
-      var first = 0;
-      for (var i = 0; i < opts.length; i++) {
-        if (opts[i].id === card.id) first = i;
-      }
-      if (!matchesHub(opts[first], activeHub)) {
-        for (var j = 0; j < opts.length; j++) {
-          if (matchesHub(opts[j], activeHub)) { first = j; break; }
-        }
-      }
-      var badges = '<span class="badge" data-role="engine"></span>' +
-                   (anySound ? '<span class="badge">sound</span>' : '') +
-                   (anyTests ? '<span class="badge">tests</span>' : '');
-      var versions = opts.length > 1
-        ? '<label class="versions"><span class="label">' + menuName + '</span>' +
-          '<select class="vselect" autocomplete="off" aria-label="' + menuName + ' of ' + esc(card.title) + '">' +
-          opts.map(function(o, i) {
-            return '<option value="' + i + '"' + (i === first ? ' selected' : '') + '>' + esc(o.label) + '</option>';
-          }).join('') + '</select></label>'
-        : '';
-
-      var el = document.createElement('article');
-      el.className = 'game-card';
-      el.innerHTML =
-        '<header class="card-head">' +
-          '<h3><a href="' + esc(card.landingUrl || card.playUrl) + '">' + esc(card.title) + '</a></h3>' +
-          '<div class="badges">' + badges + '</div>' +
-        '</header>' +
-        '<p class="game-meta">' + esc(card.meta) + '</p>' +
-        '<p class="game-desc">' + esc(card.description) + '</p>' +
-        versions +
-        '<div class="launch">' +
-          '<a class="btn btn-primary" data-role="play" href="#">Play</a>' +
-          '<a class="btn btn-secondary" data-role="hub" href="#">Open in Hub</a>' +
-          '<span class="views"></span>' +
-        '</div>';
-      grid.appendChild(el);
-
-      // Launch controls follow the selected version. Play opens the game's own page
-      // (fullscreen); everything else lands in the hub player on that view.
-      function target(idx) {
-        var o = opts[idx];
-        var app = 'app.html?game=' + encodeURIComponent(o.id) + hubQuery;
-        el.querySelector('[data-role="engine"]').textContent = ENGINE_NAMES[o.engine] || o.engine;
-        el.querySelector('[data-role="play"]').href = o.playUrl;
-        el.querySelector('[data-role="hub"]').href = app + '&view=game+source';
-        var views = [];
-        if (o.sourceUrl) views.push('<a href="' + app + '&view=source">Source</a>');
-        if (o.walkthroughUrl) views.push('<a href="' + app + '&view=walkthrough">Walkthrough</a>');
-        if (o.testsUrl) views.push('<a href="' + app + '&view=tests">Tests</a>');
-        el.querySelector('.views').innerHTML = views.join('<span aria-hidden="true">·</span>');
-      }
-      target(first);
-      var vselect = el.querySelector('.vselect');
-      if (vselect) vselect.addEventListener('change', function() { target(parseInt(vselect.value, 10)); });
-    });
-  }
-
+  syncUrl();
   render();
+  // A link to an open row lands on it.
+  var opened = state.open && document.getElementById('g-' + state.open);
+  if (opened) opened.scrollIntoView();
 }).catch(function(err) {
   showLoadError('games', err);
 });
