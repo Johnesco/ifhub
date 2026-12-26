@@ -61,16 +61,47 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 /* ==================================================================
-   VERSION MENU — the other versions of this game, when it has any
+   GROUP MENU — the other versions, steps or engine editions of this game
    ================================================================== */
-// A version group is the primary (no versionOf) plus every entry whose versionOf names
-// it. Primary first, then newest first: the order the library lists them in.
+// A group is the primary (no versionOf) plus every entry whose versionOf names it. The
+// primary's groupKind says what the members are (#145), and so how they are ordered:
+//   versions (default)  primary, then newest first
+//   steps               first step first, the primary (the finished game) last
+//   editions            primary, then the other engines by label
+// The same orders build_games.py gives a card's versions.
 function versionGroup(g) {
   var base = g.versionOf || g.id;
   var rest = games.filter(function(x) { return x.versionOf === base; });
   if (!rest.length || !gameMap[base]) return [g];
-  rest.sort(function(a, b) { return versionRank(b) - versionRank(a); });
+  var kind = groupKind(g);
+  if (kind === 'steps') {
+    rest.sort(function(a, b) { return versionRank(a) - versionRank(b); });
+    return rest.concat([gameMap[base]]);
+  }
+  if (kind === 'editions') {
+    rest.sort(function(a, b) {
+      return (versionRank(a) - versionRank(b)) ||
+             versionMenuLabel(a).toLowerCase().localeCompare(versionMenuLabel(b).toLowerCase());
+    });
+  } else {
+    rest.sort(function(a, b) { return versionRank(b) - versionRank(a); });
+  }
   return [gameMap[base]].concat(rest);
+}
+
+function groupKind(g) {
+  var primary = gameMap[g.versionOf || g.id];
+  return (primary && primary.groupKind) || 'versions';
+}
+
+var GROUP_MENU_NAMES = { versions: 'Version', steps: 'Step', editions: 'Engine' };
+
+// In a steps group, the step after this one. The primary is the finished game and the
+// last step is that game under another name, so neither has a next.
+function nextStep(g, group) {
+  if (groupKind(g) !== 'steps' || !g.versionOf) return null;
+  var next = group[group.indexOf(g) + 1];
+  return next && next.versionOf ? next : null;
 }
 
 // versionOrder when the conf gives one, else the number in the id's -vN suffix: the same
@@ -90,7 +121,7 @@ function versionMenuLabel(x) {
 // a menu that already says Current.
 function barTitle(g, group) {
   if (group.length < 2) return g.title;
-  return group[0].title.replace(/\s*\([^)]*\)\s*$/, '');
+  return gameMap[g.versionOf || g.id].title.replace(/\s*\([^)]*\)\s*$/, '');
 }
 
 function buildVersionMenu(g) {
@@ -105,6 +136,13 @@ function buildVersionMenu(g) {
   });
   sel.value = g.id;
   sel.hidden = group.length < 2;
+  sel.setAttribute('aria-label', GROUP_MENU_NAMES[groupKind(g)]);
+
+  var next = nextStep(g, group);
+  var nextBtn = document.getElementById('next-step-btn');
+  nextBtn.hidden = !next;
+  nextBtn.dataset.game = next ? next.id : '';
+  nextBtn.title = next ? versionMenuLabel(next) : '';
   document.getElementById('game-title').textContent = barTitle(g, group);
 }
 
@@ -206,6 +244,10 @@ function bindUI() {
   window.addEventListener('blur', function() { setLookOpen(false); });
 
   // Hide bar / Show bar
+  document.getElementById('next-step-btn').addEventListener('click', function() {
+    if (this.dataset.game) switchGame(this.dataset.game);
+  });
+
   document.getElementById('hide-bar-btn').addEventListener('click', function() {
     setBarHidden(true);
     syncUrl();
