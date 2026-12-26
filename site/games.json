@@ -98,7 +98,7 @@
     "id": "dracula",
     "title": "Dracula's Castle (Current)",
     "author": "An Interactive Adventure",
-    "description": "Explore Dracula's Castle and uncover its dark secret before midnight strikes. A horror-themed adventure written in Inform 7.",
+    "description": "Explore a dark castle whose goal you have to work out for yourself, and finish before midnight, when Dracula wakes. An Inform 7 version of an early BASIC adventure, with the original included.",
     "sourceLabel": "dracula.ni",
     "versionLabel": "Current — Inform 7",
     "versionPrimaryLabel": "Inform 7",
