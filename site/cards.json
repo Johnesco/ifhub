@@ -82,9 +82,9 @@
   {
     "id": "disenchantment12",
     "base": "disenchantment12",
-    "title": "Disenchantment12",
+    "title": "Disenchantment Bay",
     "meta": "An Inform 7 Tutorial",
-    "description": "An Inform 7 tutorial game.",
+    "description": "You are a sightseer on a charter boat among the glacier ice. The captain will talk once he has a cold drink, and all you can find is a warm one. Step twelve of the running example in the Inform 7 manual.",
     "playUrl": "/disenchantment12/play.html",
     "landingUrl": "/disenchantment12/",
     "engine": "inform7",
