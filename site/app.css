@@ -389,6 +389,7 @@ body.bar-hidden { grid-template-rows: 1fr; }
   cursor: pointer;
 }
 button.tb-btn { border-color: var(--border, #2a2418); }
+.tb-btn[hidden] { display: none; }
 .tb-btn:hover { border-color: var(--border-hover, #5a4a30); }
 .tb-btn[aria-expanded="true"] { background: var(--surface-bg, #1a1410); border-color: var(--border-hover, #5a4a30); }
 

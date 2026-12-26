@@ -24,7 +24,7 @@ Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards
 
 - Fetches `cards.json` and `hubs.json`. The masthead holds the title, a one-line description and, on its own line beneath them, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) with the CRT ON checkbox (§5.4) beside it. That line sits in the same place for every theme; beside the title in a wrapping row, it used to move with the chrome font.
 - Collections are the primary navigation: a rail of chips built from `hubs.json`, one per collection, each showing how many games it holds. The active collection's description appears under the rail and the page title becomes "<collection> — IF Hub". The active collection is in the URL as `?hub=<id>` (bare path for "all"); switching uses `history.pushState` and re-renders in place, and back and forward restore it.
-- Cards fill a responsive grid (columns of at least 320px), sorted by title. A card shows the title (linking to the game's landing page), badges for the engine and, when any version has them, sound and tests, the author line, the description, and for a versioned group a Version pulldown: the primary first, then the other versions newest first. One pulldown keeps every card the same shape however many versions a group has; as a row of chips, Family Zoo's seventeen took most of its card.
+- Cards fill a responsive grid (columns of at least 320px), sorted by title. A card shows the title (linking to the game's landing page), badges for the engine and, when any version has them, sound and tests, the author line, the description, and for a group a pulldown named for its kind (§3.2): Version (the primary first, then the other versions newest first), Step (first step first, the finished game last) or Engine (the primary first). The engine badge follows the selected member. In a collection, a group is shown when any member matches the filter, and opens on the first member that does, so Ink Stories shows Cloak of Darkness on its Ink edition. One pulldown keeps every card the same shape however many versions a group has; as a row of chips, Family Zoo's seventeen took most of its card.
 - Launch controls follow the selected version: **Play** opens the game's own `playUrl` fullscreen; **Open in Hub** opens the player on `game+source`; Source, Walkthrough and Tests links open the player on that view and appear only when the version has the file. Player links carry `&hub=<id>` so the player's Library link comes back to the same collection.
 - A short "about" paragraph and a one-line credits row close the page.
 
@@ -36,7 +36,7 @@ The address bar is always a shareable link to what is on screen: every version, 
 
 The player holds one game. There is no collection or game selector: another game is chosen in the library, which the Library link returns to.
 
-Bar, in order: the Library link (keeps the collection filter); the game's title; a Version menu, only when the game belongs to a version group (§3.2), listing the primary first and then the other versions newest first, and loading the chosen one in place; the panel buttons Source, Walkthrough, Tests and CSS; **Look and sound**; **Hide bar**. For a version group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
+Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look and sound**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
 
 Look and sound is a popover holding the Style dropdown (§5.2), the CRT scanlines checkbox (§5.4) and the sound controls (§6, shown only when the game reports sound). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
 
@@ -83,11 +83,21 @@ One entry per game, generated from its `ifhub.conf`. URL fields are emitted only
 | `landingUrl` | `/<game>/` when the game has an `index.html` |
 | `sound` | `blorb` for games with embedded audio |
 | `overlayLabel` | the name of the game's own CSS overlay (§5.2) |
-| `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | version-group data (§3.2) |
+| `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | group data (§3.2) |
+| `groupKind` | on a group's primary: `steps` or `editions`; absent means `versions` (§3.2) |
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or version group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`. A group card adds `primaryLabel` and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, plus the optional URL fields). Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+
+A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
+
+| `groupKind` | The members are | Menu | Order | Landing page |
+|---|---|---|---|---|
+| `versions` (default) | releases of one game (Zork I, Dracula) | Version | primary, then newest first | one page for the group, from `build_landing.py` |
+| `steps` | ordered lessons (Family Zoo) | Step | first step first, the primary (the finished game) last | one page for the group |
+| `editions` | the same game in several engines (Cloak of Darkness) | Engine | primary, then by `versionOrder`, then by label | each edition keeps its own |
+
 
 ### 3.3 `hubs.json`
 

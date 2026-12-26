@@ -322,7 +322,8 @@ loadHubData('cards.json').then(function(data) {
   var defaultBlurb = 'Every game listed here, across every engine.';
 
   var ENGINE_NAMES = { inform7: 'Inform 7', zmachine: 'Z-machine', ink: 'Ink', rez: 'Rez',
-                       wwwbasic: 'BASIC', applesoft: 'Applesoft', bwbasic: 'BASIC', qbjc: 'BASIC' };
+                       wwwbasic: 'BASIC', applesoft: 'Applesoft', bwbasic: 'BASIC', qbjc: 'BASIC',
+                       sharpee: 'Sharpee' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -356,15 +357,21 @@ loadHubData('cards.json').then(function(data) {
   applyCrt();
 
   function versionOptions(card) {
-    var opts = [{ id: card.id, label: card.primaryLabel || 'Current', playUrl: card.playUrl,
-                  sourceUrl: card.sourceUrl || '', walkthroughUrl: card.walkthroughUrl || '',
-                  testsUrl: card.testsUrl || '', sound: !!card.sound }];
-    (card.versions || []).forEach(function(v) {
-      opts.push({ id: v.id, label: v.label, playUrl: v.playUrl, sourceUrl: v.sourceUrl || '',
-                  walkthroughUrl: v.walkthroughUrl || '', testsUrl: v.testsUrl || '', sound: !!v.sound });
+    var primary = { id: card.id, label: card.primaryLabel || 'Current', playUrl: card.playUrl,
+                    sourceUrl: card.sourceUrl || '', walkthroughUrl: card.walkthroughUrl || '',
+                    testsUrl: card.testsUrl || '', sound: !!card.sound,
+                    engine: card.engine, tags: card.tags || [] };
+    var rest = (card.versions || []).map(function(v) {
+      return { id: v.id, label: v.label, playUrl: v.playUrl, sourceUrl: v.sourceUrl || '',
+               walkthroughUrl: v.walkthroughUrl || '', testsUrl: v.testsUrl || '', sound: !!v.sound,
+               engine: v.engine || card.engine, tags: v.tags || card.tags || [] };
     });
-    return opts;
+    // Steps read first to last, with the finished game after them (#145).
+    return card.groupKind === 'steps' ? rest.concat([primary]) : [primary].concat(rest);
   }
+
+  // What a group's menu is called, by its kind (#145).
+  var GROUP_MENU_NAMES = { versions: 'Version', steps: 'Step', editions: 'Engine' };
 
   function render() {
     var activeHub = resolveHub(hubs).activeHub || hubs[0];
@@ -376,7 +383,11 @@ loadHubData('cards.json').then(function(data) {
     blurb.textContent = activeHub.id === 'all' ? defaultBlurb : activeHub.description;
     document.title = (activeHub.id === 'all' ? 'IF Hub' : activeHub.title + ' — IF Hub');
 
-    var shown = cards.filter(function(c) { return matchesHub(c, activeHub); });
+    // A group is shown when any member matches, so an engine collection still finds
+    // an edition that is not the group's primary (#145).
+    var shown = cards.filter(function(c) {
+      return versionOptions(c).some(function(o) { return matchesHub(o, activeHub); });
+    });
     shown.sort(function(a, b) { return a.title.localeCompare(b.title); });
     grid.innerHTML = '';
     if (!shown.length) {
@@ -388,14 +399,25 @@ loadHubData('cards.json').then(function(data) {
       var opts = versionOptions(card);
       var anySound = opts.some(function(o) { return o.sound; });
       var anyTests = opts.some(function(o) { return o.testsUrl; });
-      var badges = '<span class="badge">' + esc(ENGINE_NAMES[card.engine] || card.engine) + '</span>' +
+      var menuName = GROUP_MENU_NAMES[card.groupKind] || 'Version';
+      // Open on the first member the collection matches; the finished game otherwise.
+      var first = 0;
+      for (var i = 0; i < opts.length; i++) {
+        if (opts[i].id === card.id) first = i;
+      }
+      if (!matchesHub(opts[first], activeHub)) {
+        for (var j = 0; j < opts.length; j++) {
+          if (matchesHub(opts[j], activeHub)) { first = j; break; }
+        }
+      }
+      var badges = '<span class="badge" data-role="engine"></span>' +
                    (anySound ? '<span class="badge">sound</span>' : '') +
                    (anyTests ? '<span class="badge">tests</span>' : '');
       var versions = opts.length > 1
-        ? '<label class="versions"><span class="label">Version</span>' +
-          '<select class="vselect" autocomplete="off" aria-label="Version of ' + esc(card.title) + '">' +
+        ? '<label class="versions"><span class="label">' + menuName + '</span>' +
+          '<select class="vselect" autocomplete="off" aria-label="' + menuName + ' of ' + esc(card.title) + '">' +
           opts.map(function(o, i) {
-            return '<option value="' + i + '">' + esc(o.label) + '</option>';
+            return '<option value="' + i + '"' + (i === first ? ' selected' : '') + '>' + esc(o.label) + '</option>';
           }).join('') + '</select></label>'
         : '';
 
@@ -421,6 +443,7 @@ loadHubData('cards.json').then(function(data) {
       function target(idx) {
         var o = opts[idx];
         var app = 'app.html?game=' + encodeURIComponent(o.id) + hubQuery;
+        el.querySelector('[data-role="engine"]').textContent = ENGINE_NAMES[o.engine] || o.engine;
         el.querySelector('[data-role="play"]').href = o.playUrl;
         el.querySelector('[data-role="hub"]').href = app + '&view=game+source';
         var views = [];
@@ -429,7 +452,7 @@ loadHubData('cards.json').then(function(data) {
         if (o.testsUrl) views.push('<a href="' + app + '&view=tests">Tests</a>');
         el.querySelector('.views').innerHTML = views.join('<span aria-hidden="true">·</span>');
       }
-      target(0);
+      target(first);
       var vselect = el.querySelector('.vselect');
       if (vselect) vselect.addEventListener('change', function() { target(parseInt(vselect.value, 10)); });
     });

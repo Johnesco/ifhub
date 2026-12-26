@@ -33,9 +33,11 @@
   {
     "id": "cloak-inform7",
     "base": "cloak-inform7",
-    "title": "Cloak of Darkness (Inform 7)",
+    "title": "Cloak of Darkness",
     "meta": "An Interactive Fiction",
     "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
+    "primaryLabel": "Inform 7",
+    "groupKind": "editions",
     "playUrl": "/cloak-inform7/play.html",
     "landingUrl": "/cloak-inform7/",
     "engine": "inform7",
@@ -45,39 +47,35 @@
     ],
     "sourceUrl": "/cloak-inform7/story.ni",
     "walkthroughUrl": "/cloak-inform7/walkthrough.txt",
-    "testsUrl": "/cloak-inform7/tests.html"
-  },
-  {
-    "id": "cloak-ink",
-    "base": "cloak-ink",
-    "title": "Cloak of Darkness (Ink)",
-    "meta": "An Interactive Fiction",
-    "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
-    "playUrl": "/cloak-ink/play.html",
-    "landingUrl": "/cloak-ink/",
-    "engine": "ink",
-    "tags": [
-      "cloak",
-      "demo",
-      "classic"
-    ],
-    "sourceUrl": "/cloak-ink/cloak-of-darkness.ink"
-  },
-  {
-    "id": "cloak-rez",
-    "base": "cloak-rez",
-    "title": "Cloak of Darkness (Rez)",
-    "meta": "A Rez Game",
-    "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
-    "playUrl": "/cloak-rez/play.html",
-    "landingUrl": "/cloak-rez/",
-    "engine": "rez",
-    "tags": [
-      "cloak",
-      "demo"
-    ],
-    "sourceUrl": "/cloak-rez/src/cloak_of_darkness.rez",
-    "walkthroughUrl": "/cloak-rez/walkthrough.txt"
+    "testsUrl": "/cloak-inform7/tests.html",
+    "versions": [
+      {
+        "id": "cloak-ink",
+        "label": "Ink",
+        "playUrl": "/cloak-ink/play.html",
+        "landingUrl": "/cloak-ink/",
+        "engine": "ink",
+        "tags": [
+          "cloak",
+          "demo",
+          "classic"
+        ],
+        "sourceUrl": "/cloak-ink/cloak-of-darkness.ink"
+      },
+      {
+        "id": "cloak-rez",
+        "label": "Rez",
+        "playUrl": "/cloak-rez/play.html",
+        "landingUrl": "/cloak-rez/",
+        "engine": "rez",
+        "tags": [
+          "cloak",
+          "demo"
+        ],
+        "sourceUrl": "/cloak-rez/src/cloak_of_darkness.rez",
+        "walkthroughUrl": "/cloak-rez/walkthrough.txt"
+      }
+    ]
   },
   {
     "id": "disenchantment12",
@@ -97,7 +95,7 @@
   {
     "id": "dracula",
     "base": "dracula",
-    "title": "Dracula's Castle (Current)",
+    "title": "Dracula's Castle",
     "meta": "An Interactive Adventure",
     "description": "Explore a dark castle whose goal you have to work out for yourself, and finish before midnight, when Dracula wakes. An Inform 7 version of an early BASIC adventure, with the original included.",
     "primaryLabel": "Inform 7",
@@ -117,6 +115,12 @@
         "label": "v0 — Original BASIC",
         "playUrl": "/dracula-v0/play.html",
         "landingUrl": "/dracula/#dracula-v0",
+        "engine": "wwwbasic",
+        "tags": [
+          "horror",
+          "classic",
+          "basic"
+        ],
         "sourceUrl": "/dracula-v0/source.html"
       }
     ]
@@ -124,10 +128,11 @@
   {
     "id": "familyzoo",
     "base": "familyzoo",
-    "title": "Family Zoo (Current)",
+    "title": "Family Zoo",
     "meta": "John Googol",
     "description": "A sixteen-step tutorial for Chord, the Sharpee authoring language: one room in fifty lines, growing to a full zoo in eight hundred.",
-    "primaryLabel": "Current",
+    "primaryLabel": "Finished zoo",
+    "groupKind": "steps",
     "playUrl": "/familyzoo/play.html",
     "landingUrl": "/familyzoo/",
     "engine": "sharpee",
@@ -142,168 +147,262 @@
     "testsUrl": "/familyzoo/tests.html",
     "versions": [
       {
-        "id": "familyzoo-v16",
-        "label": "v16 — After Hours & Story States",
-        "playUrl": "/familyzoo-v16/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v16",
-        "sourceUrl": "/familyzoo-v16/familyzoo-v16.story",
-        "walkthroughUrl": "/familyzoo-v16/walkthrough.txt",
-        "testsUrl": "/familyzoo-v16/tests.html"
-      },
-      {
-        "id": "familyzoo-v15",
-        "label": "v15 — Scoring & Endgame",
-        "playUrl": "/familyzoo-v15/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v15",
-        "sourceUrl": "/familyzoo-v15/familyzoo-v15.story",
-        "walkthroughUrl": "/familyzoo-v15/walkthrough.txt",
-        "testsUrl": "/familyzoo-v15/tests.html"
-      },
-      {
-        "id": "familyzoo-v14",
-        "label": "v14 — Daemons & Sequences",
-        "playUrl": "/familyzoo-v14/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v14",
-        "sourceUrl": "/familyzoo-v14/familyzoo-v14.story",
-        "walkthroughUrl": "/familyzoo-v14/walkthrough.txt",
-        "testsUrl": "/familyzoo-v14/tests.html"
-      },
-      {
-        "id": "familyzoo-v13",
-        "label": "v13 — Custom Traits & Actions",
-        "playUrl": "/familyzoo-v13/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v13",
-        "sourceUrl": "/familyzoo-v13/familyzoo-v13.story",
-        "walkthroughUrl": "/familyzoo-v13/walkthrough.txt",
-        "testsUrl": "/familyzoo-v13/tests.html"
-      },
-      {
-        "id": "familyzoo-v12",
-        "label": "v12 — Event Clauses",
-        "playUrl": "/familyzoo-v12/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v12",
-        "sourceUrl": "/familyzoo-v12/familyzoo-v12.story",
-        "walkthroughUrl": "/familyzoo-v12/walkthrough.txt",
-        "testsUrl": "/familyzoo-v12/tests.html"
-      },
-      {
-        "id": "familyzoo-v11",
-        "label": "v11 — Characters",
-        "playUrl": "/familyzoo-v11/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v11",
-        "sourceUrl": "/familyzoo-v11/familyzoo-v11.story",
-        "walkthroughUrl": "/familyzoo-v11/walkthrough.txt",
-        "testsUrl": "/familyzoo-v11/tests.html"
-      },
-      {
-        "id": "familyzoo-v10",
-        "label": "v10 — Switchable Devices",
-        "playUrl": "/familyzoo-v10/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v10",
-        "sourceUrl": "/familyzoo-v10/familyzoo-v10.story",
-        "walkthroughUrl": "/familyzoo-v10/walkthrough.txt",
-        "testsUrl": "/familyzoo-v10/tests.html"
-      },
-      {
-        "id": "familyzoo-v09",
-        "label": "v09 — Readable Objects",
-        "playUrl": "/familyzoo-v09/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v09",
-        "sourceUrl": "/familyzoo-v09/familyzoo-v09.story",
-        "walkthroughUrl": "/familyzoo-v09/walkthrough.txt",
-        "testsUrl": "/familyzoo-v09/tests.html"
-      },
-      {
-        "id": "familyzoo-v08",
-        "label": "v08 — Light & Dark",
-        "playUrl": "/familyzoo-v08/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v08",
-        "sourceUrl": "/familyzoo-v08/familyzoo-v08.story",
-        "walkthroughUrl": "/familyzoo-v08/walkthrough.txt",
-        "testsUrl": "/familyzoo-v08/tests.html"
-      },
-      {
-        "id": "familyzoo-v07",
-        "label": "v07 — Locked Doors & Keys",
-        "playUrl": "/familyzoo-v07/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v07",
-        "sourceUrl": "/familyzoo-v07/familyzoo-v07.story",
-        "walkthroughUrl": "/familyzoo-v07/walkthrough.txt",
-        "testsUrl": "/familyzoo-v07/tests.html"
-      },
-      {
-        "id": "familyzoo-v06",
-        "label": "v06 — Openable Things",
-        "playUrl": "/familyzoo-v06/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v06",
-        "sourceUrl": "/familyzoo-v06/familyzoo-v06.story",
-        "walkthroughUrl": "/familyzoo-v06/walkthrough.txt",
-        "testsUrl": "/familyzoo-v06/tests.html"
-      },
-      {
-        "id": "familyzoo-v05",
-        "label": "v05 — Containers & Supporters",
-        "playUrl": "/familyzoo-v05/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v05",
-        "sourceUrl": "/familyzoo-v05/familyzoo-v05.story",
-        "walkthroughUrl": "/familyzoo-v05/walkthrough.txt",
-        "testsUrl": "/familyzoo-v05/tests.html"
-      },
-      {
-        "id": "familyzoo-v04",
-        "label": "v04 — Portable Objects",
-        "playUrl": "/familyzoo-v04/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v04",
-        "sourceUrl": "/familyzoo-v04/familyzoo-v04.story",
-        "walkthroughUrl": "/familyzoo-v04/walkthrough.txt",
-        "testsUrl": "/familyzoo-v04/tests.html"
-      },
-      {
-        "id": "familyzoo-v03",
-        "label": "v03 — Scenery",
-        "playUrl": "/familyzoo-v03/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v03",
-        "sourceUrl": "/familyzoo-v03/familyzoo-v03.story",
-        "walkthroughUrl": "/familyzoo-v03/walkthrough.txt",
-        "testsUrl": "/familyzoo-v03/tests.html"
+        "id": "familyzoo-v01",
+        "label": "v01 — A Single Room",
+        "playUrl": "/familyzoo-v01/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v01",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v01/familyzoo-v01.story",
+        "walkthroughUrl": "/familyzoo-v01/walkthrough.txt",
+        "testsUrl": "/familyzoo-v01/tests.html"
       },
       {
         "id": "familyzoo-v02",
         "label": "v02 — Multiple Rooms & Navigation",
         "playUrl": "/familyzoo-v02/play.html",
         "landingUrl": "/familyzoo/#familyzoo-v02",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
         "sourceUrl": "/familyzoo-v02/familyzoo-v02.story",
         "walkthroughUrl": "/familyzoo-v02/walkthrough.txt",
         "testsUrl": "/familyzoo-v02/tests.html"
       },
       {
-        "id": "familyzoo-v01",
-        "label": "v01 — A Single Room",
-        "playUrl": "/familyzoo-v01/play.html",
-        "landingUrl": "/familyzoo/#familyzoo-v01",
-        "sourceUrl": "/familyzoo-v01/familyzoo-v01.story",
-        "walkthroughUrl": "/familyzoo-v01/walkthrough.txt",
-        "testsUrl": "/familyzoo-v01/tests.html"
+        "id": "familyzoo-v03",
+        "label": "v03 — Scenery",
+        "playUrl": "/familyzoo-v03/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v03",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v03/familyzoo-v03.story",
+        "walkthroughUrl": "/familyzoo-v03/walkthrough.txt",
+        "testsUrl": "/familyzoo-v03/tests.html"
+      },
+      {
+        "id": "familyzoo-v04",
+        "label": "v04 — Portable Objects",
+        "playUrl": "/familyzoo-v04/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v04",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v04/familyzoo-v04.story",
+        "walkthroughUrl": "/familyzoo-v04/walkthrough.txt",
+        "testsUrl": "/familyzoo-v04/tests.html"
+      },
+      {
+        "id": "familyzoo-v05",
+        "label": "v05 — Containers & Supporters",
+        "playUrl": "/familyzoo-v05/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v05",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v05/familyzoo-v05.story",
+        "walkthroughUrl": "/familyzoo-v05/walkthrough.txt",
+        "testsUrl": "/familyzoo-v05/tests.html"
+      },
+      {
+        "id": "familyzoo-v06",
+        "label": "v06 — Openable Things",
+        "playUrl": "/familyzoo-v06/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v06",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v06/familyzoo-v06.story",
+        "walkthroughUrl": "/familyzoo-v06/walkthrough.txt",
+        "testsUrl": "/familyzoo-v06/tests.html"
+      },
+      {
+        "id": "familyzoo-v07",
+        "label": "v07 — Locked Doors & Keys",
+        "playUrl": "/familyzoo-v07/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v07",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v07/familyzoo-v07.story",
+        "walkthroughUrl": "/familyzoo-v07/walkthrough.txt",
+        "testsUrl": "/familyzoo-v07/tests.html"
+      },
+      {
+        "id": "familyzoo-v08",
+        "label": "v08 — Light & Dark",
+        "playUrl": "/familyzoo-v08/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v08",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v08/familyzoo-v08.story",
+        "walkthroughUrl": "/familyzoo-v08/walkthrough.txt",
+        "testsUrl": "/familyzoo-v08/tests.html"
+      },
+      {
+        "id": "familyzoo-v09",
+        "label": "v09 — Readable Objects",
+        "playUrl": "/familyzoo-v09/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v09",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v09/familyzoo-v09.story",
+        "walkthroughUrl": "/familyzoo-v09/walkthrough.txt",
+        "testsUrl": "/familyzoo-v09/tests.html"
+      },
+      {
+        "id": "familyzoo-v10",
+        "label": "v10 — Switchable Devices",
+        "playUrl": "/familyzoo-v10/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v10",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v10/familyzoo-v10.story",
+        "walkthroughUrl": "/familyzoo-v10/walkthrough.txt",
+        "testsUrl": "/familyzoo-v10/tests.html"
+      },
+      {
+        "id": "familyzoo-v11",
+        "label": "v11 — Characters",
+        "playUrl": "/familyzoo-v11/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v11",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v11/familyzoo-v11.story",
+        "walkthroughUrl": "/familyzoo-v11/walkthrough.txt",
+        "testsUrl": "/familyzoo-v11/tests.html"
+      },
+      {
+        "id": "familyzoo-v12",
+        "label": "v12 — Event Clauses",
+        "playUrl": "/familyzoo-v12/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v12",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v12/familyzoo-v12.story",
+        "walkthroughUrl": "/familyzoo-v12/walkthrough.txt",
+        "testsUrl": "/familyzoo-v12/tests.html"
+      },
+      {
+        "id": "familyzoo-v13",
+        "label": "v13 — Custom Traits & Actions",
+        "playUrl": "/familyzoo-v13/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v13",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v13/familyzoo-v13.story",
+        "walkthroughUrl": "/familyzoo-v13/walkthrough.txt",
+        "testsUrl": "/familyzoo-v13/tests.html"
+      },
+      {
+        "id": "familyzoo-v14",
+        "label": "v14 — Daemons & Sequences",
+        "playUrl": "/familyzoo-v14/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v14",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v14/familyzoo-v14.story",
+        "walkthroughUrl": "/familyzoo-v14/walkthrough.txt",
+        "testsUrl": "/familyzoo-v14/tests.html"
+      },
+      {
+        "id": "familyzoo-v15",
+        "label": "v15 — Scoring & Endgame",
+        "playUrl": "/familyzoo-v15/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v15",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v15/familyzoo-v15.story",
+        "walkthroughUrl": "/familyzoo-v15/walkthrough.txt",
+        "testsUrl": "/familyzoo-v15/tests.html"
+      },
+      {
+        "id": "familyzoo-v16",
+        "label": "v16 — After Hours & Story States",
+        "playUrl": "/familyzoo-v16/play.html",
+        "landingUrl": "/familyzoo/#familyzoo-v16",
+        "engine": "sharpee",
+        "tags": [
+          "sharpee",
+          "tutorial",
+          "learning",
+          "familyzoo"
+        ],
+        "sourceUrl": "/familyzoo-v16/familyzoo-v16.story",
+        "walkthroughUrl": "/familyzoo-v16/walkthrough.txt",
+        "testsUrl": "/familyzoo-v16/tests.html"
       }
     ]
-  },
-  {
-    "id": "fever-dream-sharpee",
-    "base": "fever-dream-sharpee",
-    "title": "Fever Dream (Sharpee)",
-    "meta": "John Googol",
-    "description": "A perceptual horror. Three items alter your perception. The world stays the same. You do not.",
-    "playUrl": "/fever-dream-sharpee/play.html",
-    "landingUrl": "/fever-dream-sharpee/",
-    "engine": "sharpee",
-    "tags": [
-      "horror",
-      "perceptual",
-      "chord"
-    ],
-    "sourceUrl": "/fever-dream-sharpee/fever-dream-sharpee.story",
-    "walkthroughUrl": "/fever-dream-sharpee/walkthrough.txt",
-    "testsUrl": "/fever-dream-sharpee/tests.html"
   },
   {
     "id": "feverdream",
@@ -311,6 +410,8 @@
     "title": "Fever Dream",
     "meta": "A Perceptual Horror",
     "description": "Three items alter your perception. The world stays the same. You do not.",
+    "primaryLabel": "Inform 7",
+    "groupKind": "editions",
     "sound": "blorb",
     "playUrl": "/feverdream/play.html",
     "landingUrl": "/feverdream/",
@@ -320,14 +421,33 @@
       "horror"
     ],
     "sourceUrl": "/feverdream/story.ni",
-    "walkthroughUrl": "/feverdream/walkthrough.txt"
+    "walkthroughUrl": "/feverdream/walkthrough.txt",
+    "versions": [
+      {
+        "id": "fever-dream-sharpee",
+        "label": "Sharpee",
+        "playUrl": "/fever-dream-sharpee/play.html",
+        "landingUrl": "/fever-dream-sharpee/",
+        "engine": "sharpee",
+        "tags": [
+          "horror",
+          "perceptual",
+          "chord"
+        ],
+        "sourceUrl": "/fever-dream-sharpee/fever-dream-sharpee.story",
+        "walkthroughUrl": "/fever-dream-sharpee/walkthrough.txt",
+        "testsUrl": "/fever-dream-sharpee/tests.html"
+      }
+    ]
   },
   {
     "id": "guess-the-verb-inform7",
     "base": "guess-the-verb-inform7",
-    "title": "Guess The Verb (Inform 7)",
+    "title": "Guess The Verb",
     "meta": "A Parser Puzzle Laboratory",
     "description": "A parser disambiguation lab. Every room tests a different verb pattern.",
+    "primaryLabel": "Inform 7",
+    "groupKind": "editions",
     "playUrl": "/guess-the-verb-inform7/play.html",
     "landingUrl": "/guess-the-verb-inform7/",
     "engine": "inform7",
@@ -337,26 +457,25 @@
       "disambiguation"
     ],
     "sourceUrl": "/guess-the-verb-inform7/story.ni",
-    "walkthroughUrl": "/guess-the-verb-inform7/walkthrough.txt"
-  },
-  {
-    "id": "guess-the-verb-sharpee",
-    "base": "guess-the-verb-sharpee",
-    "title": "Guess the Verb (Sharpee)",
-    "meta": "A Parser Puzzle Laboratory",
-    "description": "A Sharpee game about reducing guess-the-verb frustration. Explore your grandmother's old house using natural language.",
-    "playUrl": "/guess-the-verb-sharpee/play.html",
-    "landingUrl": "/guess-the-verb-sharpee/",
-    "engine": "sharpee",
-    "tags": [
-      "parser-lab",
-      "disambiguation",
-      "guess-the-verb",
-      "chord"
-    ],
-    "sourceUrl": "/guess-the-verb-sharpee/guess-the-verb-sharpee.story",
-    "walkthroughUrl": "/guess-the-verb-sharpee/walkthrough.txt",
-    "testsUrl": "/guess-the-verb-sharpee/tests.html"
+    "walkthroughUrl": "/guess-the-verb-inform7/walkthrough.txt",
+    "versions": [
+      {
+        "id": "guess-the-verb-sharpee",
+        "label": "Sharpee",
+        "playUrl": "/guess-the-verb-sharpee/play.html",
+        "landingUrl": "/guess-the-verb-sharpee/",
+        "engine": "sharpee",
+        "tags": [
+          "parser-lab",
+          "disambiguation",
+          "guess-the-verb",
+          "chord"
+        ],
+        "sourceUrl": "/guess-the-verb-sharpee/guess-the-verb-sharpee.story",
+        "walkthroughUrl": "/guess-the-verb-sharpee/walkthrough.txt",
+        "testsUrl": "/guess-the-verb-sharpee/tests.html"
+      }
+    ]
   },
   {
     "id": "haunted-house",
@@ -462,6 +581,8 @@
     "title": "Sample",
     "meta": "An Inform 7 Demo",
     "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
+    "primaryLabel": "Inform 7",
+    "groupKind": "editions",
     "playUrl": "/sample/play.html",
     "landingUrl": "/sample/",
     "engine": "inform7",
@@ -469,25 +590,24 @@
       "demo"
     ],
     "sourceUrl": "/sample/story.ni",
-    "walkthroughUrl": "/sample/walkthrough.txt"
-  },
-  {
-    "id": "sample-sharpee",
-    "base": "sample-sharpee",
-    "title": "Sample (Sharpee)",
-    "meta": "A Sharpee Demo",
-    "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
-    "playUrl": "/sample-sharpee/play.html",
-    "landingUrl": "/sample-sharpee/",
-    "engine": "sharpee",
-    "tags": [
-      "demo",
-      "sample",
-      "chord"
-    ],
-    "sourceUrl": "/sample-sharpee/sample-sharpee.story",
-    "walkthroughUrl": "/sample-sharpee/walkthrough.txt",
-    "testsUrl": "/sample-sharpee/tests.html"
+    "walkthroughUrl": "/sample/walkthrough.txt",
+    "versions": [
+      {
+        "id": "sample-sharpee",
+        "label": "Sharpee",
+        "playUrl": "/sample-sharpee/play.html",
+        "landingUrl": "/sample-sharpee/",
+        "engine": "sharpee",
+        "tags": [
+          "demo",
+          "sample",
+          "chord"
+        ],
+        "sourceUrl": "/sample-sharpee/sample-sharpee.story",
+        "walkthroughUrl": "/sample-sharpee/walkthrough.txt",
+        "testsUrl": "/sample-sharpee/tests.html"
+      }
+    ]
   },
   {
     "id": "seasons",
@@ -526,7 +646,7 @@
   {
     "id": "zork1",
     "base": "zork1",
-    "title": "Zork I (Current)",
+    "title": "Zork I",
     "meta": "Infocom (translated to Inform 7)",
     "description": "A full translation of Infocom's classic adventure game from the original ZIL source code to Inform 7. 110 rooms, 19 treasures, a roaming thief, and every puzzle faithfully reproduced. Multiple versioned milestones track the evolution from raw translation to bug-fixed, multimedia experience.",
     "primaryLabel": "Current",
@@ -548,6 +668,12 @@
         "label": "v3 — Multimedia",
         "playUrl": "/zork1-v3/play.html",
         "landingUrl": "/zork1/#zork1-v3",
+        "engine": "inform7",
+        "tags": [
+          "sound",
+          "classic",
+          "zork"
+        ],
         "sound": "blorb",
         "sourceUrl": "/zork1-v3/story.ni",
         "walkthroughUrl": "/zork1-v3/walkthrough.txt"
@@ -557,6 +683,11 @@
         "label": "v2 — Bug Fixes",
         "playUrl": "/zork1-v2/play.html",
         "landingUrl": "/zork1/#zork1-v2",
+        "engine": "inform7",
+        "tags": [
+          "classic",
+          "zork"
+        ],
         "sourceUrl": "/zork1-v2/story.ni",
         "walkthroughUrl": "/zork1-v2/walkthrough.txt"
       },
@@ -565,6 +696,8 @@
         "label": "v1 — The Port",
         "playUrl": "/zork1-v1/play.html",
         "landingUrl": "/zork1/#zork1-v1",
+        "engine": "inform7",
+        "tags": [],
         "sourceUrl": "/zork1-v1/story.ni",
         "walkthroughUrl": "/zork1-v1/walkthrough.txt"
       },
@@ -573,6 +706,11 @@
         "label": "v0 — Original ZIL",
         "playUrl": "/zork1-v0/play.html",
         "landingUrl": "/zork1/#zork1-v0",
+        "engine": "zmachine",
+        "tags": [
+          "classic",
+          "zork"
+        ],
         "sourceUrl": "/zork1-v0/source.html",
         "walkthroughUrl": "/zork1-v0/walkthrough.txt"
       }
