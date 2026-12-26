@@ -717,7 +717,7 @@
     "id": "seasons",
     "title": "Seasons",
     "author": "An Inform 7 Demo",
-    "description": "A mood-palette demo with seasonal CSS effects.",
+    "description": "A walk through winter, spring, summer, and fall that loops forever. There is nothing to solve. Each season recolors the screen as you step into it, which is what the game was made to show.",
     "sourceLabel": "seasons.ni",
     "overlayLabel": "Seasons Overlay",
     "playUrl": "/seasons/play.html",
