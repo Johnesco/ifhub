@@ -18,6 +18,7 @@ A game folder that IF Hub can receive contains:
 | `walkthrough.txt`, `walkthrough_output.txt`, `walkthrough-guide.txt` | no | at the game root; the hub renders them in `site/walkthrough.html` |
 | `tests.html` | no | a test report page; its presence turns on the Tests tab |
 | stylesheet | no | the file named by `style =` (a mood overlay, an author stylesheet); the hub shows it in the CSS tab, highlighted like source |
+| `landing.json` | no | the long text for the game's card in the library (about, credits, links, per-version summaries); also feeds a group's landing page |
 | `index.html` | generated | the game's landing page, the only file `tools/ship.py` writes into a game folder |
 
 Full details, per-engine build commands, and how to add an engine: `docs/publishing.md`.
@@ -50,7 +51,7 @@ python tools/check_drift.py --deployed   # the same, read from each remote's def
 ifhub/
 ├── CLAUDE.md, README.md
 ├── workspaces.json          ← roots scanned for game folders: ../text-games/<engine>
-├── site/                    ← the static hub: index.html (the library: one list of games), app.html + app.css + app.js (the player),
+├── site/                    ← the static hub: index.html + library.js (the library: a grid of cards), app.html + app.css + app.js (the player),
 │                              walkthrough.html (walkthrough viewer), themes.js (themes), hub.js (data loading,
 │                              collections), search.js + search.css (the one text search, used by both the
 │                              source pane and the walkthrough viewer), crt.css (the CRT scanlines, used by the
@@ -76,7 +77,7 @@ ifhub/
 
 ## Hub behavior worth knowing
 
-- `site/app.html` is the player: one game under a thin bar, with source, walkthrough, tests, and CSS as optional side panels. It has no game or collection menu; another game is chosen in the library (#143). Source is fetched raw and highlighted in the hub (Inform 7, Rez, Ink, BASIC, Chord; games with `sourceBrowser = yes` are iframed instead); the CSS pane shows the stylesheet named by `style =` through the same code table; walkthroughs render in `site/walkthrough.html?game=<id>` from the game's txt files; 15 platform themes from `themes.js`; `site/index.html` is the library: one list with search and an Engine filter, rows that open in place, Play into the player (#144); `hubs.json` only keeps old `?hub=` links working. Theming reaches into game pages through `theme-listener.js` (each workspace ships a copy) and `ifhub:applyTheme` messages. See `reference/css-overlay.md`.
+- `site/app.html` is the player: one game under a thin bar, with source, walkthrough, tests, and CSS as optional side panels. It has no game or collection menu; another game is chosen in the library (#143). Source is fetched raw and highlighted in the hub (Inform 7, Rez, Ink, BASIC, Chord; games with `sourceBrowser = yes` are iframed instead); the CSS pane shows the stylesheet named by `style =` through the same code table; walkthroughs render in `site/walkthrough.html?game=<id>` from the game's txt files; 15 platform themes from `themes.js`; `site/index.html` is the library: a grid with one card per game or group, search, an Engine filter and a demos toggle; a card expands to take the page (start screen, members, about text from the game's `landing.json`), Play into the player (#152); `hubs.json` only keeps old `?hub=` links working. Theming reaches into game pages through `theme-listener.js` (each workspace ships a copy) and `ifhub:applyTheme` messages. See `reference/css-overlay.md`.
 - Groups (zork1 v0..v3, dracula, familyzoo, cloak): `versionOf` / `versionPrimary` in `ifhub.conf` collapse a group into one card; `groupKind` on the primary says whether the members are `versions` (default), `steps` (a tutorial, with a Next step button) or `editions` (one game in several engines). See `reference/multi-version-guide.md`.
 - Local preview: `python tools/serve.py` (or the `hub-site` launch config) serves `site/` at `/ifhub/` and every game folder at `/<game>/` on one port, the same URL layout as GitHub Pages. Zero configuration, nothing to install.
 

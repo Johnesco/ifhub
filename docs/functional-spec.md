@@ -14,24 +14,32 @@ IF Hub is a static site at https://johnesco.github.io/ifhub/ that shows interact
 
 | Page | File | Purpose |
 |---|---|---|
-| Library | `index.html` | one list of games in two shelves, rows that open in place, search, an Engine filter, theme picker |
+| Library | `index.html` | a grid with one card per game; a card expands to take the page; search, an Engine filter, a demos toggle, theme picker |
 | Player | `app.html` | one game under a thin bar, with its source, walkthrough, tests and stylesheet as optional panels in a resizable split view |
 | Walkthrough viewer | `walkthrough.html?game=<id>` | renders a game's walkthrough files; used by the player pane and standalone |
 
-Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards.json` plus `hubs.json`, resolving `?hub=`, filtering; a failed load shows a message instead of an empty page), `search.js` with `search.css` (the text search, §4, used by the player and the walkthrough viewer), and `crt.css` (the CRT scanlines, §5.4, used by the landing page and the player). The player's code is in `app.js` and `app.css`.
+Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards.json` plus `hubs.json`, resolving `?hub=`, filtering; a failed load shows a message instead of an empty page), `search.js` with `search.css` (the text search, §4, used by the player and the walkthrough viewer), and `crt.css` (the CRT scanlines, §5.4, used by the landing page and the player). The player's code is in `app.js` and `app.css`; the library's is in `library.js`.
 
 ### 2.1 Library
 
-`index.html` is one list of games: a row per game or group, a Play button on each, and a row that opens in place to say more. It has no collections rail and no cards.
+`index.html` is a grid of cards, one per game. A group of versions, tutorial steps or engine editions is one card (§3.2). A card expands to take the page and say everything the hub knows about the game; **Play** there opens the player. The page's code is `library.js`.
 
-- Fetches `cards.json` and `hubs.json`. The masthead holds the title and a one-line description, then the controls: a search box, an Engine filter, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) and the CRT checkbox (§5.4). CRT draws its scanlines over the whole page.
-- Two shelves, each sorted by title: **Games**, then **Demos and tutorials**. A game is on the second shelf when its tags include `demo` or `tutorial` (for a group, the primary's tags). A shelf with no rows is not shown.
-- A row shows the title, one line (the first sentence of `description`), a cue and **Play**. Clicking the title, the line or the cue opens the row; one row is open at a time. The cue reads "About" for a single game, "5 versions", "17 steps" or "3 engines" for a group (§3.2), and "Close" while the row is open.
-- An open row shows the full description (when it is longer than the row's line), a credit line (the author, then the engines), and for a group its members as links into the player: versions with the primary first and then newest first; steps numbered in order ("3. Scenery", from the label "v03 — Scenery") with the finished game last; engine editions as equals. A member shows its own description when it differs from the group's.
-- **Play** is the only way into a game and opens the player (§2.2) on the game alone. For a group it opens the primary, or the first step of a tutorial, where the button reads **Start**; with a filter on, it opens the first member that matches. The library no longer links to a game's bare `play.html`, to its landing page, or straight to a panel.
-- Search matches the title, description, author and member labels. The Engine filter lists the engines present, with every BASIC dialect under "BASIC"; a group matches when any member does, so Ink still finds Cloak of Darkness and plays its Ink edition. When nothing matches, a line says so.
-- The address bar is always a link to what is shown: `?q=<text>`, `?engine=<key>` and `#<id>` for the open row, written with `history.replaceState`. Opening a link with `#<id>` opens that row and scrolls to it.
-- Old collection links still work. `?hub=<id>` for an engine collection becomes the Engine filter (`?hub=ink` is rewritten to `?engine=ink`). For a tag collection it narrows the list as before, the page title becomes "<collection> — IF Hub", and a line above the list says "Showing the <collection> collection" with a link that shows all games. `hubs.json` (§3.3) is kept for these links; nothing on the page lists the collections.
+- Fetches `cards.json` and `hubs.json`. The masthead holds the title and a one-line description, then the controls: a search box, an Engine filter, a **Demos and tutorials** checkbox, the "Look" theme picker (§5.1, persisted in `localStorage` under `ifhub-theme`) and the CRT checkbox (§5.4). CRT draws its scanlines over the whole page.
+- One grid, sorted by title. A card shows the title, one line (the first sentence of `description`), the engines of its members, and for a group a count: "5 versions", "16 steps" (the lessons, not counting the finished game) or "3 engines".
+- **Demos and tutorials** is on by default. Off, it hides every card whose tags include `demo` or `tutorial` (for a group, the primary's tags).
+- Search matches the title, description, author and member labels. The Engine filter lists the engines present, with every BASIC dialect under "BASIC"; a group matches when any member does, so Ink still finds Cloak of Darkness. When nothing matches, a line says so.
+- **Clicking a card expands it.** The grid, the filters and the page footer give way to the card: a **Library** button, the title and author, and **Play**. Below them, in two columns (one on a phone):
+  - **Start screen**: the selected member's `startScreen` (§3.2), shown as the game prints it. Left out when the member has none.
+  - **The members** of a group, as buttons: versions with the primary first and then newest first; steps numbered in order ("3. Scenery", from the label "v03 — Scenery") with the finished game last; engine editions as equals. A member shows its own description when it differs from the group's. Picking one changes the start screen, the member's text and what Play starts; it does not leave the page.
+  - **The selected member**: its `summary` and `features` when the game wrote them (else its description), and what it ships in the player: Source, Walkthrough, Tests, CSS, Sound.
+  - **About**: the description, then the game's `aboutHtml` and `outroHtml`. A long about text shows the description and a **Read the whole story** button that unfolds the rest.
+  - **More about this game**: the game's `links`. **Credits**: its `creditsHtml`, or the author and engines when it has none. **Tags**.
+- A game with no `landing.json` and no walkthrough still has an expanded card: its description, what it ships, credit line and tags.
+- Text a game supplies as HTML is cleaned before it is shown: paragraphs, lists, emphasis, code and links (http, https or a path) are kept, headings become small headings, and scripts, styles, classes and handlers are dropped.
+- **Play** is the only way into a game and opens the player (§2.2) on the selected member. A card opens on its primary, or on the first step of a tutorial; with the Engine filter or a collection on, on the first member that matches. The library does not link to a game's bare `play.html` or its landing page.
+- **Library**, Escape, or the browser's Back button closes the card and returns to the grid at the card that was open.
+- The address bar is always a link to what is shown: `?q=<text>`, `?engine=<key>`, `?demos=0`, and `#<id>` for the expanded card. `#<id>` may be a card's id or a member's: a member's id opens its card on that member. Opening a card adds a history entry; everything else uses `history.replaceState`.
+- Old collection links still work. `?hub=<id>` for an engine collection becomes the Engine filter (`?hub=ink` is rewritten to `?engine=ink`). For a tag collection it narrows the grid as before, the page title becomes "<collection> — IF Hub", and a line above the grid says "Showing the <collection> collection" with a link that shows all games. `hubs.json` (§3.3) is kept for these links; nothing on the page lists the collections.
 - A short "about" paragraph and a one-line credits row close the page.
 
 ### 2.2 Player (`app.html`)
@@ -94,7 +102,12 @@ One entry per game, generated from its `ifhub.conf`. URL fields are emitted only
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+
+What an expanded card shows (§2.1) is read from the game folders when the registry is built:
+
+- `startScreen`, on the card for its primary and on each member: the opening of that game's `walkthrough_output.txt`, up to the first command (at most 18 lines or 1,200 characters). Absent when the game ships no transcript.
+- From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`; a bare file name becomes a page in the game's folder), and for the card and each member its `summary` and `features` from the file's `versions` map.
 
 A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
 
