@@ -60,6 +60,7 @@
           "demo",
           "classic"
         ],
+        "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
         "sourceUrl": "/cloak-ink/cloak-of-darkness.ink"
       },
       {
@@ -72,6 +73,7 @@
           "cloak",
           "demo"
         ],
+        "description": "A rainy night at the opera house: three rooms, one hook, and a cloak that swallows light. It is the standard small game that authors rewrite in each engine so the engines can be compared.",
         "sourceUrl": "/cloak-rez/src/cloak_of_darkness.rez",
         "walkthroughUrl": "/cloak-rez/walkthrough.txt"
       }
@@ -121,6 +123,7 @@
           "classic",
           "basic"
         ],
+        "description": "The original BASIC version of Dracula's Castle.",
         "sourceUrl": "/dracula-v0/source.html"
       }
     ]
@@ -158,6 +161,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 1 — The smallest Chord story that runs: a header that names the work, one room, and two pieces of scenery you can examine.",
         "sourceUrl": "/familyzoo-v01/familyzoo-v01.story",
         "walkthroughUrl": "/familyzoo-v01/walkthrough.txt",
         "testsUrl": "/familyzoo-v01/tests.html"
@@ -174,6 +178,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 2 — The zoo grows to four rooms joined by compass directions.",
         "sourceUrl": "/familyzoo-v02/familyzoo-v02.story",
         "walkthroughUrl": "/familyzoo-v02/walkthrough.txt",
         "testsUrl": "/familyzoo-v02/tests.html"
@@ -190,6 +195,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 3 — Fences, flower beds, hay, a waterfall, a toucan.",
         "sourceUrl": "/familyzoo-v03/familyzoo-v03.story",
         "walkthroughUrl": "/familyzoo-v03/walkthrough.txt",
         "testsUrl": "/familyzoo-v03/tests.html"
@@ -206,6 +212,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 4 — The first things the player can carry: a brochure, a map, a souvenir penny.",
         "sourceUrl": "/familyzoo-v04/familyzoo-v04.story",
         "walkthroughUrl": "/familyzoo-v04/walkthrough.txt",
         "testsUrl": "/familyzoo-v04/tests.html"
@@ -222,6 +229,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 5 — A backpack that holds things and a park bench that things sit on.",
         "sourceUrl": "/familyzoo-v05/familyzoo-v05.story",
         "walkthroughUrl": "/familyzoo-v05/walkthrough.txt",
         "testsUrl": "/familyzoo-v05/tests.html"
@@ -238,6 +246,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 6 — The supply room, its metal shelves and a cork board.",
         "sourceUrl": "/familyzoo-v06/familyzoo-v06.story",
         "walkthroughUrl": "/familyzoo-v06/walkthrough.txt",
         "testsUrl": "/familyzoo-v06/tests.html"
@@ -254,6 +263,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 7 — A staff gate the player cannot pass until they find the keycard.",
         "sourceUrl": "/familyzoo-v07/familyzoo-v07.story",
         "walkthroughUrl": "/familyzoo-v07/walkthrough.txt",
         "testsUrl": "/familyzoo-v07/tests.html"
@@ -270,6 +280,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 8 — The nocturnal exhibit is unlit.",
         "sourceUrl": "/familyzoo-v08/familyzoo-v08.story",
         "walkthroughUrl": "/familyzoo-v08/walkthrough.txt",
         "testsUrl": "/familyzoo-v08/tests.html"
@@ -286,6 +297,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 9 — A plaque in the aviary.",
         "sourceUrl": "/familyzoo-v09/familyzoo-v09.story",
         "walkthroughUrl": "/familyzoo-v09/walkthrough.txt",
         "testsUrl": "/familyzoo-v09/tests.html"
@@ -302,6 +314,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 10 — A radio in the supply room, a feed dispenser in the petting zoo, a penny press in the gift shop — and the shop itself, whose description is stitched from a cycling phrase.",
         "sourceUrl": "/familyzoo-v10/familyzoo-v10.story",
         "walkthroughUrl": "/familyzoo-v10/walkthrough.txt",
         "testsUrl": "/familyzoo-v10/tests.html"
@@ -318,6 +331,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 11 — Sam the zookeeper.",
         "sourceUrl": "/familyzoo-v11/familyzoo-v11.story",
         "walkthroughUrl": "/familyzoo-v11/walkthrough.txt",
         "testsUrl": "/familyzoo-v11/tests.html"
@@ -334,6 +348,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 12 — The snake, and the three places a story can interrupt the engine: before an action, after it, and on it.",
         "sourceUrl": "/familyzoo-v12/familyzoo-v12.story",
         "walkthroughUrl": "/familyzoo-v12/walkthrough.txt",
         "testsUrl": "/familyzoo-v12/tests.html"
@@ -350,6 +365,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 13 — Goats, rabbits and the verbs that go with them.",
         "sourceUrl": "/familyzoo-v13/familyzoo-v13.story",
         "walkthroughUrl": "/familyzoo-v13/walkthrough.txt",
         "testsUrl": "/familyzoo-v13/tests.html"
@@ -366,6 +382,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 14 — The zoo starts moving on its own: PA announcements, feeding time, goats that get hungrier.",
         "sourceUrl": "/familyzoo-v14/familyzoo-v14.story",
         "walkthroughUrl": "/familyzoo-v14/walkthrough.txt",
         "testsUrl": "/familyzoo-v14/tests.html"
@@ -382,6 +399,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 15 — Points for seeing the zoo.",
         "sourceUrl": "/familyzoo-v15/familyzoo-v15.story",
         "walkthroughUrl": "/familyzoo-v15/walkthrough.txt",
         "testsUrl": "/familyzoo-v15/tests.html"
@@ -398,6 +416,7 @@
           "learning",
           "familyzoo"
         ],
+        "description": "Chord tutorial step 16 — The zoo closes.",
         "sourceUrl": "/familyzoo-v16/familyzoo-v16.story",
         "walkthroughUrl": "/familyzoo-v16/walkthrough.txt",
         "testsUrl": "/familyzoo-v16/tests.html"
@@ -434,6 +453,7 @@
           "perceptual",
           "chord"
         ],
+        "description": "A perceptual horror. Three items alter your perception. The world stays the same. You do not.",
         "sourceUrl": "/fever-dream-sharpee/fever-dream-sharpee.story",
         "walkthroughUrl": "/fever-dream-sharpee/walkthrough.txt",
         "testsUrl": "/fever-dream-sharpee/tests.html"
@@ -471,6 +491,7 @@
           "guess-the-verb",
           "chord"
         ],
+        "description": "A Sharpee game about reducing guess-the-verb frustration. Explore your grandmother's old house using natural language.",
         "sourceUrl": "/guess-the-verb-sharpee/guess-the-verb-sharpee.story",
         "walkthroughUrl": "/guess-the-verb-sharpee/walkthrough.txt",
         "testsUrl": "/guess-the-verb-sharpee/tests.html"
@@ -603,6 +624,7 @@
           "sample",
           "chord"
         ],
+        "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
         "sourceUrl": "/sample-sharpee/sample-sharpee.story",
         "walkthroughUrl": "/sample-sharpee/walkthrough.txt",
         "testsUrl": "/sample-sharpee/tests.html"
@@ -674,6 +696,7 @@
           "classic",
           "zork"
         ],
+        "description": "Sound, color, and atmosphere. Ambient audio across 10 zones, 16 sound effects, CSS mood palettes.",
         "sound": "blorb",
         "sourceUrl": "/zork1-v3/story.ni",
         "walkthroughUrl": "/zork1-v3/walkthrough.txt"
@@ -688,6 +711,7 @@
           "classic",
           "zork"
         ],
+        "description": "The first version that changes the game. Bug fixes, transcript comparison testing, and deterministic seed-based walkthroughs.",
         "sourceUrl": "/zork1-v2/story.ni",
         "walkthroughUrl": "/zork1-v2/walkthrough.txt"
       },
@@ -698,6 +722,7 @@
         "landingUrl": "/zork1/#zork1-v1",
         "engine": "inform7",
         "tags": [],
+        "description": "The first complete ZIL-to-Inform 7 translation. 110 rooms, 138 objects, every puzzle faithfully reproduced.",
         "sourceUrl": "/zork1-v1/story.ni",
         "walkthroughUrl": "/zork1-v1/walkthrough.txt"
       },
@@ -711,6 +736,7 @@
           "classic",
           "zork"
         ],
+        "description": "The unmodified Infocom ZIL source code for Zork I, compiled to Z-machine format and playable in-browser.",
         "sourceUrl": "/zork1-v0/source.html",
         "walkthroughUrl": "/zork1-v0/walkthrough.txt"
       }
