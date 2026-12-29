@@ -16,7 +16,23 @@ Every game is a folder that is its own git repo and is published to `https://joh
 | `walkthrough.txt` | no | one command per line, at the game root. Optional companions next to it: `walkthrough_output.txt` (transcript) and `walkthrough-guide.txt` (annotated guide). The hub renders them in its own walkthrough viewer |
 | `tests.html` | no | any self-contained test report page. When present the hub shows a Tests tab. Inform 7 games get one from ifPlayer |
 | stylesheet | no | the file named by `style =`: a mood overlay or an author stylesheet the game wants readable, not only visible. The hub shows it in the player's CSS tab, highlighted like source. Name one only when there is something to read; a Sharpee game's three-line stub does not earn the tab |
+| `landing.json` | no | the long text for the game's card in the library, and for a group's landing page; see below. Kept in the primary's folder for a group |
 | `index.html` | generated | the game's landing page. `tools/ship.py` writes it when missing and `--refresh-pages` rewrites it. The hub also writes and owns `.github/workflows/deploy-pages.yml`; `tools/check_drift.py` reports any game whose copy of either is from an older template |
+
+### landing.json
+
+Optional. Everything the hub says about a game beyond its `ifhub.conf` description comes from here. `build_games.py` copies it into `cards.json` for the library's expanded card; `build_landing.py` uses the same file for a versioned group's landing page. A group keeps one file, in its primary's folder. All keys are optional:
+
+| Key | What it is |
+|---|---|
+| `introHtml` | the about text: the story of the game or the project, as HTML. A long one folds behind "Read the whole story" in the library |
+| `outroHtml` | more HTML shown after the about text |
+| `creditsHtml` | who made it and under what license. Without it the card shows the author and the engines |
+| `links` | a list of `{ "label": ..., "url": ... }` for the game's own companion pages (a map, a testing write-up). A bare file name is a page in the game's folder |
+| `versions` | a map from game id to `{ "summary": ..., "features": [...] }`, for the game itself and for each member of its group |
+| `title`, `meta`, `subtitle`, `description`, `primaryCtaLabel` | used by the landing page only |
+
+The library keeps paragraphs, lists, emphasis, code and links from the HTML and drops everything else, so write plain markup. The start screen on a card is not written by hand: it is the opening of the game's `walkthrough_output.txt`.
 
 ### ifhub.conf
 

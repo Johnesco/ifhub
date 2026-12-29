@@ -21,7 +21,7 @@ Inform 7 and Z-machine (Parchment), Ink (ink.js), Rez, wwwBASIC and Applesoft BA
 ## Layout
 
 ```
-site/        the hub: index.html (the library), app.html (the player), themes.js, crt.css, games.json, cards.json, hubs.json
+site/        the hub: index.html + library.js (the library), app.html (the player), themes.js, crt.css, games.json, cards.json, hubs.json
              fonts.css + fonts/: each platform theme's own character set, self-hosted with its license
 tools/       ship.py (intake), build_games.py (registry), publish.py, push_hub.py, check_links.py, build_landing.py,
              build_topaz.py (builds the Amiga theme's Topaz from its Amiga disk font)
