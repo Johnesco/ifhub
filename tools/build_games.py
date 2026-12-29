@@ -310,8 +310,99 @@ def version_label(gid: str, entry: dict, game_meta: dict) -> str:
     return title
 
 
-def _build_cards(games: list[dict]) -> list[dict]:
+# ── What an expanded card shows (#152) ─────────────────────────────────────
+
+START_SCREEN_MAX_LINES = 18
+START_SCREEN_MAX_CHARS = 1200
+
+
+def start_screen(game_dir: Path | None) -> str:
+    """The opening of a game's walkthrough_output.txt: everything before the first command."""
+    if game_dir is None:
+        return ""
+    out = game_dir / "walkthrough_output.txt"
+    if not out.is_file():
+        return ""
+    try:
+        text = out.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines: list[str] = []
+    for line in text.splitlines():
+        if line.lstrip().startswith(">"):
+            break
+        lines.append(line.rstrip())
+    while lines and not lines[0]:
+        lines.pop(0)
+    while lines and not lines[-1]:
+        lines.pop()
+    clipped = "\n".join(lines[:START_SCREEN_MAX_LINES])
+    if len(clipped) > START_SCREEN_MAX_CHARS:
+        clipped = clipped[:START_SCREEN_MAX_CHARS].rsplit(" ", 1)[0] + " …"
+    return clipped
+
+
+def load_landing(game_dir: Path | None) -> dict:
+    """A game folder's optional landing.json: the long text its card and landing page show."""
+    if game_dir is None:
+        return {}
+    path = game_dir / "landing.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"  warn: could not parse {path}: {e}")
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def landing_links(landing: dict, game_id: str) -> list[dict]:
+    """`links` from landing.json: [{label, url}]; a bare file name is a page in the game's folder."""
+    links = []
+    for item in landing.get("links") or []:
+        if not isinstance(item, dict) or not item.get("label") or not item.get("url"):
+            continue
+        url = str(item["url"])
+        if not re.match(r"^(https?:)?/", url):
+            url = f"/{game_id}/{url}"
+        links.append({"label": str(item["label"]), "url": url})
+    return links
+
+
+def add_member_detail(target: dict, game_id: str, blurbs: dict,
+                      dirs: dict[str, Path]) -> None:
+    """A member's own summary, feature list and start screen, when it has them."""
+    blurb = blurbs.get(game_id) or {}
+    if blurb.get("summary"):
+        target["summary"] = blurb["summary"]
+    if blurb.get("features"):
+        target["features"] = list(blurb["features"])
+    screen = start_screen(dirs.get(game_id))
+    if screen:
+        target["startScreen"] = screen
+
+
+def add_card_detail(card: dict, game_id: str, dirs: dict[str, Path]) -> dict:
+    """Carry landing.json's long text into the card; returns the per-member blurbs."""
+    landing = load_landing(dirs.get(game_id))
+    if landing.get("introHtml"):
+        card["aboutHtml"] = landing["introHtml"]
+    if landing.get("outroHtml"):
+        card["outroHtml"] = landing["outroHtml"]
+    if landing.get("creditsHtml"):
+        card["creditsHtml"] = landing["creditsHtml"]
+    links = landing_links(landing, game_id)
+    if links:
+        card["links"] = links
+    blurbs = landing.get("versions") if isinstance(landing.get("versions"), dict) else {}
+    add_member_detail(card, game_id, blurbs, dirs)
+    return blurbs
+
+
+def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list[dict]:
     """Collapse versioned game groups into landing-page cards (fully derived from games)."""
+    dirs = dirs or {}
     games_by_id = {g["id"]: g for g in games}
 
     member_to_base, primaries = build_groups(games_by_id)
@@ -367,6 +458,10 @@ def _build_cards(games: list[dict]) -> list[dict]:
             card["walkthroughUrl"] = primary_game["walkthroughUrl"]
         if primary_game.get("testsUrl"):
             card["testsUrl"] = primary_game["testsUrl"]
+        if primary_game.get("styleUrl"):
+            card["styleUrl"] = primary_game["styleUrl"]
+
+        blurbs = add_card_detail(card, primary_id, dirs)
 
         versions_list = []
         for mid in members_sorted:
@@ -393,6 +488,9 @@ def _build_cards(games: list[dict]) -> list[dict]:
                 v["walkthroughUrl"] = mgame["walkthroughUrl"]
             if mgame.get("testsUrl"):
                 v["testsUrl"] = mgame["testsUrl"]
+            if mgame.get("styleUrl"):
+                v["styleUrl"] = mgame["styleUrl"]
+            add_member_detail(v, mid, blurbs, dirs)
             versions_list.append(v)
         if versions_list:
             card["versions"] = versions_list
@@ -426,6 +524,9 @@ def _build_cards(games: list[dict]) -> list[dict]:
             card["walkthroughUrl"] = game["walkthroughUrl"]
         if game.get("testsUrl"):
             card["testsUrl"] = game["testsUrl"]
+        if game.get("styleUrl"):
+            card["styleUrl"] = game["styleUrl"]
+        add_card_detail(card, gid, dirs)
 
         out_cards.append(card)
         handled_ids.add(gid)
@@ -459,7 +560,7 @@ def main() -> None:
     print(f"  games.json: wrote {len(all_entries)} entries "
           f"from {len(dirs)} deploy dir(s)")
 
-    cards = _build_cards(all_entries)
+    cards = _build_cards(all_entries, dirs)
     _write_json(cards_path, cards)
     print(f"  cards.json: wrote {len(cards)} cards")
 
