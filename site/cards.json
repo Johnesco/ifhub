@@ -757,26 +757,6 @@
     "sourceUrl": "../lostinnewyork/lostinnewyork.ink"
   },
   {
-    "id": "no-signal-home-sharpee",
-    "base": "no-signal-home-sharpee",
-    "title": "No Signal Home",
-    "meta": "John Googol",
-    "description": "You are a grey-market salvager, out of fuel and docked to The Stillwater, a freighter that has been dead for years. Then its systems start flickering on. An AI is waking up, four survivors are aboard, and the cargo is the reason everything went wrong. Twenty-six rooms; two of five planned endings are playable.",
-    "playUrl": "../no-signal-home-sharpee/play.html",
-    "landingUrl": "../no-signal-home-sharpee/",
-    "engine": "sharpee",
-    "tags": [
-      "sci-fi",
-      "horror",
-      "salvage",
-      "chord"
-    ],
-    "sourceUrl": "../no-signal-home-sharpee/no-signal-home-sharpee.story",
-    "walkthroughUrl": "../no-signal-home-sharpee/walkthrough.txt",
-    "testsUrl": "../no-signal-home-sharpee/tests.html",
-    "startScreen": "Tug Cargo Hold\nYou come up out of low-power sleep the way you always do — badly, and all at once. Cold in your teeth. A red strobe washing the crates on and off. Somewhere aft, an alarm is trying to take your head off.\n\nYou can see a flashlight, a ration bar, and a salvage manifest here."
-  },
-  {
     "id": "sample",
     "base": "sample",
     "title": "Sample",
