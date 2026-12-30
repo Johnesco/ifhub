@@ -1494,6 +1494,8 @@ function switchGame(gameId) {
   if (!g) return;
 
   currentGame = gameId;
+  // one visit per game opened, under an address that names only the game (#164)
+  if (typeof ifhubCount === 'function') ifhubCount('app.html?game=' + encodeURIComponent(gameId), g.title);
 
   // Keep current view when switching games
   var currentViewMode = getViewMode();

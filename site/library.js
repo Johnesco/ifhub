@@ -239,12 +239,17 @@ loadHubData('cards.json').then(function(data) {
     var heading = x.label === engineName(x.engine) ? x.label : x.label + ', ' + engineName(x.engine);
     return section(esc(heading), '<div class="prose small">' + words + features + '</div>');
   }
+  var countedCard = '';
   function renderDetail() {
     var m = findModel(state.open);
     document.body.classList.toggle('detail-open', !!m);
     grid.hidden = !!m;
     detail.hidden = !m;
     document.title = m ? m.card.title + ' — IF Hub' : (state.hub ? state.hub.title + ' — IF Hub' : 'IF Hub');
+    // a card opened is a visit to that card, counted once each time it opens (#164)
+    var opened = m ? m.card.id : '';
+    if (opened && opened !== countedCard && typeof ifhubCount === 'function') ifhubCount('#' + opened, m.card.title + ' — IF Hub');
+    countedCard = opened;
     if (!m) { detail.innerHTML = ''; return; }
     document.getElementById('empty').hidden = true;
     var c = m.card, x = memberOf(m, state.member);
@@ -361,6 +366,7 @@ loadHubData('cards.json').then(function(data) {
 
   readHash();
   syncUrl();
+  if (typeof ifhubCount === 'function') ifhubCount('', 'IF Hub');   // the library itself (#164)
   render();
 }).catch(function(err) {
   showLoadError('games', err);

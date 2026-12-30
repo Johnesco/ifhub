@@ -58,7 +58,7 @@ ifhub/
 ├── CLAUDE.md, README.md
 ├── workspaces.json          ← roots scanned for game folders: ../text-games/<engine>
 ├── site/                    ← the static hub: index.html + library.js (the library: a grid of cards), app.html + app.css + app.js (the player),
-│                              walkthrough.html (walkthrough viewer), themes.js (themes), hub.js (data loading,
+│                              walkthrough.html (walkthrough viewer), themes.js (themes), count.js (visit counting, on iamnotastone.com only), hub.js (data loading,
 │                              collections), search.js + search.css (the one text search, used by both the
 │                              source pane and the walkthrough viewer), crt.css (the CRT scanlines, used by the
 │                              landing page and the player), games.json, cards.json, hubs.json
