@@ -6,8 +6,12 @@
 var RETRO_FONTS_URL = 'https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Silkscreen&family=Tiny5&family=VT323&display=swap';
 
 // The machines' own character sets, self-hosted — Google Fonts carries none of
-// them. Absolute so it resolves the same from the hub and from a game iframe.
-var HUB_FONTS_URL = '/ifhub/fonts.css';
+// them. Found beside this script, wherever the hub is served from (#154), and
+// made a full address so it resolves the same from the hub and from a game iframe.
+var HUB_FONTS_URL = (function() {
+    var here = document.currentScript && document.currentScript.src;
+    try { return new URL('fonts.css', here || document.baseURI).href; } catch(e) { return 'fonts.css'; }
+})();
 
 // Load retro platform fonts into a document (defaults to current document)
 function ensureRetroFonts(doc) {

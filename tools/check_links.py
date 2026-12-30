@@ -24,10 +24,12 @@ Usage:
 import argparse
 import json
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib import paths
 from lib.paths import SITE_DIR, HUB_ROOT, GH_ORG
 import build_games
 
@@ -60,11 +62,10 @@ def build_segment_index() -> dict[str, list[Path]]:
 
 def resolve_local(url: str, seg_idx: dict[str, list[Path]]) -> tuple[Path | None, list[Path]]:
     """Return (existing_local_file, tried_paths). None if nothing exists."""
-    if not url or not url.startswith("/"):
+    game_path = paths.url_game_path(url)
+    if not game_path:
         return None, []
-    parts = url.strip("/").split("/")
-    if not parts:
-        return None, []
+    parts = game_path.split("/")
     segment = parts[0]
     rest = "/".join(parts[1:]) if len(parts) > 1 else ""
     repo_paths = seg_idx.get(segment, [])
@@ -90,9 +91,10 @@ def resolve_deployed(url: str, _seg_idx: dict[str, list[Path]] | None = None):
     working copy — and the registry getting ahead of what is actually published is the
     failure this catches (#98, #101).
     """
-    if not url or not url.startswith("/"):
+    if not paths.url_game_path(url):
         return None, []
-    target = f"https://{GH_ORG.lower()}.github.io{url}"
+    # registry addresses are relative to the hub's folder (#154)
+    target = urllib.parse.urljoin(f"https://{GH_ORG.lower()}.github.io/ifhub/", url)
     req = urllib.request.Request(target, method="HEAD")
     try:
         with urllib.request.urlopen(req, timeout=20) as r:

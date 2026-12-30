@@ -127,7 +127,8 @@ def build_entry(game_id: str, conf: dict, deploy_dir: Path,
                 url_prefix: str) -> dict:
     """Turn a resolved conf dict into a games.json entry.
 
-    `url_prefix` is the path fragment prepended to per-file URLs, e.g. '/zork1'.
+    `url_prefix` is prepended to per-file URLs: the game's folder relative to the hub's,
+    e.g. '../zork1' (#154).
     """
     entry: dict = {
         "id": game_id,
@@ -231,7 +232,7 @@ def build_entries_for_dir(deploy_dir: Path) -> list[dict]:
     # The id comes from the deploy dir name. (The conf's optional `name`
     # field is cosmetic, left for human reference.)
     deploy_name = deploy_dir.name
-    return [build_entry(deploy_name, conf, deploy_dir, f"/{deploy_name}")]
+    return [build_entry(deploy_name, conf, deploy_dir, paths.game_url(deploy_name).rstrip("/"))]
 
 
 # ── Cards (version-group collapsing) ───────────────────────────────────────
@@ -358,16 +359,23 @@ def load_landing(game_dir: Path | None) -> dict:
 
 
 def landing_links(landing: dict, game_id: str) -> list[dict]:
-    """`links` from landing.json: [{label, url}]; a bare file name is a page in the game's folder."""
+    """`links` from landing.json: [{label, url}]; a url is relative to the game's folder."""
     links = []
     for item in landing.get("links") or []:
         if not isinstance(item, dict) or not item.get("label") or not item.get("url"):
             continue
-        url = str(item["url"])
-        if not re.match(r"^(https?:)?/", url):
-            url = f"/{game_id}/{url}"
+        url = paths.game_relative_url(game_id, str(item["url"]))
         links.append({"label": str(item["label"]), "url": url})
     return links
+
+
+HREF_RE = re.compile(r'''(\bhref\s*=\s*)(["'])(.*?)\2''', re.I)
+
+
+def game_html(game_id: str, html: str) -> str:
+    """HTML a game wrote: its links are relative to its folder; rewrite them for the hub."""
+    return HREF_RE.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{paths.game_relative_url(game_id, m.group(3))}{m.group(2)}", html)
 
 
 def add_member_detail(target: dict, game_id: str, blurbs: dict,
@@ -387,11 +395,11 @@ def add_card_detail(card: dict, game_id: str, dirs: dict[str, Path]) -> dict:
     """Carry landing.json's long text into the card; returns the per-member blurbs."""
     landing = load_landing(dirs.get(game_id))
     if landing.get("introHtml"):
-        card["aboutHtml"] = landing["introHtml"]
+        card["aboutHtml"] = game_html(game_id, landing["introHtml"])
     if landing.get("outroHtml"):
-        card["outroHtml"] = landing["outroHtml"]
+        card["outroHtml"] = game_html(game_id, landing["outroHtml"])
     if landing.get("creditsHtml"):
-        card["creditsHtml"] = landing["creditsHtml"]
+        card["creditsHtml"] = game_html(game_id, landing["creditsHtml"])
     links = landing_links(landing, game_id)
     if links:
         card["links"] = links
@@ -446,9 +454,7 @@ def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list
         if primary_game.get("sound"):
             card["sound"] = primary_game["sound"]
         card["playUrl"] = primary_game["playUrl"]
-        play_segments = primary_game["playUrl"].strip("/").split("/")
-        deploy_name = play_segments[0] if play_segments else primary_id
-        group_landing = f"/{deploy_name}/"
+        group_landing = paths.game_url(primary_id)
         card["landingUrl"] = group_landing
         card["engine"] = primary_game.get("engine", "inform7")
         card["tags"] = primary_game.get("tags", [])
@@ -469,7 +475,7 @@ def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list
             v = {
                 "id": mid,
                 "label": version_label(mid, mgame, mgame),
-                "playUrl": mgame.get("playUrl", f"/{mid}/play.html"),
+                "playUrl": mgame.get("playUrl", paths.game_url(mid, "play.html")),
                 # an edition keeps its own page; a version or step is a section of the group's
                 "landingUrl": (mgame.get("landingUrl") or group_landing) if kind == "editions"
                               else f"{group_landing}#{mid}",

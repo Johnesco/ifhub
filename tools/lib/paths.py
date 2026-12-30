@@ -13,6 +13,7 @@ workspace root that contains an ifhub.conf, and its id is the folder name.
 
 import json
 import os
+import posixpath
 import re
 from pathlib import Path
 
@@ -24,6 +25,50 @@ WORKSPACES_FILE = HUB_ROOT / "workspaces.json"
 
 # GitHub account that owns the game Pages repos — override with IFHUB_GH_ORG
 GH_ORG = os.environ.get("IFHUB_GH_ORG", "Johnesco")
+
+# Where things sit on the published site, as relative addresses (#154). Nothing the hub
+# writes starts at the domain root, so the hub works from any address. These two lines
+# are the whole layout: today a game folder sits beside the hub's.
+HUB_SCHEME = "hub:"           # how a game's own text names a page of the hub
+GAMES_FROM_HUB = "../"        # from the hub's folder to the folder that holds the game folders
+HUB_FROM_GAME = "../ifhub/"   # from a game folder to the hub
+
+
+def game_url(game_id: str, rest: str = "") -> str:
+    """The registry address of a file in a game folder, relative to the hub's folder."""
+    return f"{GAMES_FROM_HUB}{game_id}/{rest}"
+
+
+def url_game_path(url: str) -> str | None:
+    """'<game>/<file>' for a registry address, or None when it is not one of ours."""
+    if not url or re.match(r"^([a-z][a-z0-9+.-]*:|/)", url, re.I):
+        return None
+    if GAMES_FROM_HUB != "./" and not url.startswith(GAMES_FROM_HUB):
+        return None
+    rest = url[len(GAMES_FROM_HUB):] if url.startswith(GAMES_FROM_HUB) else url
+    return None if rest.startswith("../") else rest
+
+
+def url_from_game(url: str) -> str:
+    """A registry address rewritten for a page inside a game folder (game folders are siblings)."""
+    rest = url_game_path(url)
+    return url if rest is None else f"../{rest}"
+
+
+def game_relative_url(game_id: str, url: str) -> str:
+    """An address a game wrote relative to its own folder, as the hub must write it.
+
+    'map.html' in zork1 -> '../zork1/map.html'; '../zork1-v0/source.html' -> '../zork1-v0/source.html'.
+    A game cannot know where the hub is, so it writes a link into the hub as 'hub:<page>'
+    ('hub:app.html?game=zork1-v2'). Full addresses, root-absolute paths and #anchors are
+    left as written.
+    """
+    if url.startswith(HUB_SCHEME):
+        return url[len(HUB_SCHEME):] or "./"
+    if not url or re.match(r"^([a-z][a-z0-9+.-]*:|/|#)", url, re.I):
+        return url
+    joined = posixpath.normpath(game_url(game_id, url))   # keeps leading '..' segments
+    return joined + "/" if url.endswith("/") else joined
 
 
 def resolve_root(raw: str) -> Path:
