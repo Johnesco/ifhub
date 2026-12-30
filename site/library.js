@@ -65,7 +65,7 @@ loadHubData('cards.json').then(function(data) {
     return cleanHtml(String(text).replace(/`([^`]+)`/g, '<code>$1</code>'));
   }
 
-  // A card as the library needs it: its members in reading order, each with what it ships.
+  // A card as the library needs it: its members in reading order.
   function model(card) {
     var kind = card.versions ? (card.groupKind || 'versions') : '';
     function member(src, primary) {
@@ -74,10 +74,7 @@ loadHubData('cards.json').then(function(data) {
         label: primary ? (card.primaryLabel || 'Current') : src.label,
         engine: src.engine || card.engine, tags: src.tags || card.tags || [],
         description: !primary && src.description && src.description !== card.description ? src.description : '',
-        summary: src.summary || '', features: src.features || [], startScreen: src.startScreen || '',
-        ships: [['Source', src.sourceUrl], ['Walkthrough', src.walkthroughUrl], ['Tests', src.testsUrl],
-                ['CSS', src.styleUrl], ['Sound', src.sound]]
-                 .filter(function(x) { return x[1]; }).map(function(x) { return x[0]; })
+        summary: src.summary || '', features: src.features || [], startScreen: src.startScreen || ''
       };
     }
     var primary = member(card, true);
@@ -228,12 +225,10 @@ loadHubData('cards.json').then(function(data) {
       ? '<ul>' + x.features.map(function(f) { return '<li>' + featureHtml(f) + '</li>'; }).join('') + '</ul>' : '';
     var words = x.summary ? '<p>' + cleanHtml(x.summary) + '</p>'
               : (x.description ? '<p>' + esc(x.description) + '</p>' : '');
-    var ships = x.ships.length
-      ? '<p class="chips">' + x.ships.map(function(s) { return '<span class="chip">' + s + '</span>'; }).join('') + '</p>' : '';
     // an edition is named for its engine already
     var heading = x.label === engineName(x.engine) ? x.label : x.label + ', ' + engineName(x.engine);
-    return section(m.kind ? esc(heading) : 'In the player',
-                   (words || features || ships) ? '<div class="prose small">' + words + features + '</div>' + ships : '');
+    // a member with nothing of its own to say gets no section
+    return section(esc(heading), (words || features) ? '<div class="prose small">' + words + features + '</div>' : '');
   }
   function renderDetail() {
     var m = findModel(state.open);
@@ -260,6 +255,16 @@ loadHubData('cards.json').then(function(data) {
                 : '<p class="credit">' + esc([c.meta, m.engines.join(', ')].filter(Boolean).join('. ')) + '</p>';
     var tags = (c.tags || []).length
       ? '<p class="chips">' + c.tags.map(function(t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '';
+    // Two columns: the start screen, and the members with what the selected one says of
+    // itself. A column with nothing in it is left out, so the other takes the width.
+    var screenHtml = section('Start screen', x.startScreen ? '<pre class="screen">' + esc(x.startScreen) + '</pre>' : '');
+    var pickerHtml = section(m.kind ? GROUP_HEADINGS[m.kind] : '', picker);
+    var ownHtml = memberDetailHtml(m, x);
+    var cols = [screenHtml, pickerHtml + ownHtml].filter(Boolean);
+    var colsHtml = cols.length
+      ? '<div class="detail-cols' + (cols.length === 1 ? ' one' : '') + '">' +
+          cols.map(function(h) { return '<div>' + h + '</div>'; }).join('') + '</div>'
+      : '';
     detail.innerHTML =
       '<header class="detail-head">' +
         '<button type="button" class="btn-back" data-back>&larr; Library</button>' +
@@ -267,13 +272,7 @@ loadHubData('cards.json').then(function(data) {
           '<p class="by">' + esc(c.meta || '') + '</p></div>' +
         '<a class="btn-play" href="' + playerUrl(x.id) + '">' + esc(playLabel) + '</a>' +
       '</header>' +
-      '<div class="detail-cols">' +
-        '<div>' +
-          section('Start screen', x.startScreen ? '<pre class="screen">' + esc(x.startScreen) + '</pre>' : '') +
-          section(m.kind ? GROUP_HEADINGS[m.kind] : '', picker) +
-        '</div>' +
-        '<div>' + memberDetailHtml(m, x) + '</div>' +
-      '</div>' +
+      colsHtml +
       section('About', aboutHtml(c)) +
       (c.outroHtml ? '<div class="prose small">' + cleanHtml(c.outroHtml) + '</div>' : '') +
       section('More about this game', links) +
