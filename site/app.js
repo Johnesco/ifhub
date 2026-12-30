@@ -50,8 +50,10 @@ document.addEventListener('DOMContentLoaded', function() {
     var params = new URLSearchParams(window.location.search);
     setBarHidden(params.get('bar') === '0');
     urlTheme = params.get('theme') || '';
-    var initGame = params.get('game') || (games.length ? games[0].id : '');
-    if (!gameMap[initGame] && games.length) initGame = games[0].id;
+    // With no game named (or an unknown one) the player opens the first listed game.
+    var first = games.filter(isListed)[0] || games[0];
+    var initGame = params.get('game') || (first ? first.id : '');
+    if (!gameMap[initGame] && first) initGame = first.id;
     if (initGame) switchGame(initGame);
     var savedView = params.get('view');
     applyView(savedView || 'game');
@@ -69,10 +71,15 @@ document.addEventListener('DOMContentLoaded', function() {
 //   steps               first step first, the primary (the finished game) last
 //   editions            primary, then the other engines by label
 // The same orders build_games.py gives a card's versions.
+// A hidden game ("listed": false in games.json) plays by its address and is in no
+// menu but its own (#156).
+function isListed(x) { return x.listed !== false; }
+
 function versionGroup(g) {
   var base = g.versionOf || g.id;
-  var rest = games.filter(function(x) { return x.versionOf === base; });
-  if (!rest.length || !gameMap[base]) return [g];
+  var shown = function(x) { return isListed(x) || x.id === g.id; };
+  var rest = games.filter(function(x) { return x.versionOf === base && shown(x); });
+  if (!rest.length || !gameMap[base] || !shown(gameMap[base])) return [g];
   var kind = groupKind(g);
   if (kind === 'steps') {
     rest.sort(function(a, b) { return versionRank(a) - versionRank(b); });

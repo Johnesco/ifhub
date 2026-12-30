@@ -214,7 +214,9 @@ def main() -> None:
     if not args.all and not args.bases:
         parser.error("pass --all or one or more base ids")
 
-    games = json.loads((SITE_DIR / "games.json").read_text(encoding="utf-8"))
+    # a group's page shows its listed members; a hidden game is reached by its address only (#156)
+    games = [g for g in json.loads((SITE_DIR / "games.json").read_text(encoding="utf-8"))
+             if build_games.is_listed(g)]
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     game_dirs = build_games.discover_game_dirs()
 
