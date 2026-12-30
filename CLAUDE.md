@@ -37,6 +37,10 @@ python tools/ship.py <game> --clean-wrappers  # delete source.html / walkthrough
 python tools/ship.py <game>... --list        # list game(s) in the hub (hub = yes); visibility only, nothing republished
 python tools/ship.py <game>... --unlist      # take game(s) out of the hub (hub = no); visibility only
 python tools/ship.py --status                # which games the hub lists
+python tools/ship.py <game> --wait           # ship, then wait until the game and the hub are live
+python tools/conf.py <game>... --add-tag demo  # change ifhub.conf lines (--set key=value, --remove-tag, --show) and push the registry
+python tools/status.py [--deployed]          # every game folder: listed, branch, uncommitted, unpushed; --deployed adds remote and live
+python tools/wait_live.py <game>... [--hub]  # wait for a Pages deploy and check the live address
 
 # Maintenance
 python tools/build_games.py              # regenerate site/games.json + site/cards.json from every ifhub.conf
@@ -65,6 +69,8 @@ ifhub/
 │   ├── build_games.py       ← every ifhub.conf → games.json + cards.json (idempotent)
 │   ├── publish.py           ← push a game folder to Johnesco/<game> and enable Pages
 │   ├── push_hub.py          ← commit + push site/games.json, cards.json, hubs.json
+│   ├── conf.py              ← change lines of a game's ifhub.conf, push the registry
+│   ├── status.py, wait_live.py ← read-only: where every game folder stands; is a push live yet
 │   ├── check_links.py, check_drift.py, build_landing.py, serve.py (local preview: hub + games on one port)
 │   ├── build_topaz.py       ← Amiga disk font → site/fonts/TopazDoubleSerif.ttf (needs fonttools)
 │   ├── fonts/               ← vendored font sources the hub builds from, each with a SOURCE.md
@@ -108,6 +114,7 @@ Each workspace has its own `CLAUDE.md` with authoring rules and is a git repo th
 4. **Commits:** `#XX: description`. Branches: `[type]/[short-description]` (feature/, fix/, docs/, task/, spike/). `Fixes #XX` in the PR body.
 5. **Never do game work in this repo.** Compiling, testing, and scaffolding belong in the engine workspaces.
 6. **And never change the contract from a game folder.** A game owns how it plays; the hub owns how it ships. If a change forces more than one game repo to move, it is a hub decision and gets a ticket here. See "Who decides what" in `docs/sdlc.md`.
-7. **American spelling, everywhere.** Prose, code comments, docs, commit messages, issues and PR bodies: color not colour, gray not grey, behavior not behaviour, -ize not -ise (normalize, parameterize, recognize), center, license, catalog, analyze.
+7. **Routine tasks are scripts.** If a task on a game or the hub is done more than once, it is a command in `tools/` that runs with no assistant; use the command, and when there is none, write it first (#160).
+8. **American spelling, everywhere.** Prose, code comments, docs, commit messages, issues and PR bodies: color not colour, gray not grey, behavior not behaviour, -ize not -ise (normalize, parameterize, recognize), center, license, catalog, analyze.
 
 Board: https://github.com/users/Johnesco/projects/3 (project 3, owner Johnesco).
