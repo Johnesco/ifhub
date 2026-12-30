@@ -15,9 +15,9 @@ loadHubData('cards.json').then(function(data) {
   function engineName(e) { var k = engineKey(e); return ENGINE_NAMES[k] || k; }
 
   // What a group's members are called, by its kind (#145).
-  var GROUP_HEADINGS = { versions: 'Versions, newest first', steps: 'Steps, in order',
+  var GROUP_HEADINGS = { versions: 'Versions, newest first', steps: 'Versions, in order',
                          editions: 'The same game in each engine' };
-  var GROUP_NOUNS = { versions: 'versions', steps: 'steps', editions: 'engines' };
+  var GROUP_NOUNS = { versions: 'versions', steps: 'versions', editions: 'engines' };
   var DEMO_TAGS = ['demo', 'tutorial'];
   // An about text longer than this folds after its first paragraph.
   var FOLD_AFTER_CHARS = 900;
@@ -239,6 +239,9 @@ loadHubData('cards.json').then(function(data) {
     var heading = x.label === engineName(x.engine) ? x.label : x.label + ', ' + engineName(x.engine);
     return section(esc(heading), '<div class="prose small">' + words + features + '</div>');
   }
+  function playHtml(x, label) {
+    return '<a class="btn-play" href="' + playerUrl(x.id) + '">' + esc(label) + '</a>';
+  }
   var countedCard = '';
   function renderDetail() {
     var m = findModel(state.open);
@@ -269,11 +272,14 @@ loadHubData('cards.json').then(function(data) {
                 : '<p class="credit">' + esc([c.meta, m.engines.join(', ')].filter(Boolean).join('. ')) + '</p>';
     var tags = (c.tags || []).length
       ? '<p class="chips">' + c.tags.map(function(t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '';
-    // A group opens on its members, right under Play, with the selected one's text beside
-    // them. A single game has no members to pick from and goes straight to About.
+    // A group opens on its members, with the selected one's text and its Play button beside
+    // them. That side stays in view while a long list scrolls, so Play is never far from the
+    // member just chosen (#166). A single game has no members to pick from: Play is in the
+    // header and the card goes straight to About.
     var colsHtml = m.kind
       ? '<div class="detail-cols"><div>' + section(GROUP_HEADINGS[m.kind], picker) + '</div>' +
-        '<div>' + memberDetailHtml(m, x) + '</div></div>'
+        '<div class="chosen"><div class="chosen-text">' + memberDetailHtml(m, x) + '</div>' +
+          '<div class="chosen-play">' + playHtml(x, playLabel) + '</div></div></div>'
       : '';
     // when the primary has no text of its own, the description is shown beside the members
     var skipLead = !!m.kind && !m.members.filter(function(y) { return y.primary; })[0].summary;
@@ -282,7 +288,7 @@ loadHubData('cards.json').then(function(data) {
         '<button type="button" class="btn-back" data-back>&larr; Library</button>' +
         '<div class="name"><h2 id="detail-title" tabindex="-1">' + esc(c.title) + '</h2>' +
           '<p class="by">' + esc(c.meta || '') + '</p></div>' +
-        '<a class="btn-play" href="' + playerUrl(x.id) + '">' + esc(playLabel) + '</a>' +
+        (m.kind ? '' : playHtml(x, playLabel)) +
       '</header>' +
       colsHtml +
       section('About', aboutHtml(c, skipLead)) +
