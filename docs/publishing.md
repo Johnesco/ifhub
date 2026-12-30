@@ -34,7 +34,7 @@ Optional. Everything the hub says about a game beyond its `ifhub.conf` descripti
 
 Write every link in this file relative to the game's own folder: `map.html` for a page of the game, `../zork1-v0/source.html` for a sibling game. A game does not know where the hub is, so a link into the hub is written `hub:<page>`, for example `hub:app.html?game=zork1-v2`. Do not start a link with `/`: the site is not always at the root of its domain.
 
-The library keeps paragraphs, lists, emphasis, code and links from the HTML and drops everything else, so write plain markup. The start screen on a card is not written by hand: it is the opening of the game's `walkthrough_output.txt`.
+The library keeps paragraphs, lists, emphasis, code and links from the HTML and drops everything else, so write plain markup. Give the primary a `versions` entry too: it is what the card says about the game's current version.
 
 ### ifhub.conf
 

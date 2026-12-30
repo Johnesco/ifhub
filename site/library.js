@@ -1,5 +1,5 @@
 /* The library (#152): a grid with one card per game. A group of versions, tutorial steps or
-   engine editions is one card. A card expands to take the page: the start screen, the
+   engine editions is one card. A card expands to take the page: the
    members to pick from, and everything the game says about itself. Play is the only way
    in, and it goes to the player. State lives in the URL: ?q=, ?engine= and ?demos=0 for
    the filters, #<id> for the expanded card (a member's id opens its card on that member). */
@@ -74,7 +74,7 @@ loadHubData('cards.json').then(function(data) {
         label: primary ? (card.primaryLabel || 'Current') : src.label,
         engine: src.engine || card.engine, tags: src.tags || card.tags || [],
         description: !primary && src.description && src.description !== card.description ? src.description : '',
-        summary: src.summary || '', features: src.features || [], startScreen: src.startScreen || ''
+        summary: src.summary || '', features: src.features || []
       };
     }
     var primary = member(card, true);
@@ -211,24 +211,33 @@ loadHubData('cards.json').then(function(data) {
 
   // ----- an expanded card -----
   function section(title, body) { return body ? '<h3>' + title + '</h3>' + body : ''; }
-  function aboutHtml(c) {
-    var lead = '<p>' + esc(c.description) + '</p>';
-    if (!c.aboutHtml) return '<div class="prose">' + lead + '</div>';
+  function aboutHtml(c, skipLead) {
+    // skipLead: the description is already beside the members, as the selected one's text
+    var lead = skipLead ? '' : '<p>' + esc(c.description) + '</p>';
+    if (!c.aboutHtml) return lead ? '<div class="prose">' + lead + '</div>' : '';
     var long = cleanHtml(c.aboutHtml);
     if (c.aboutHtml.length <= FOLD_AFTER_CHARS) return '<div class="prose">' + lead + long + '</div>';
-    return '<div class="prose">' + lead + '</div>' +
+    return (lead ? '<div class="prose">' + lead + '</div>' : '') +
            '<div class="prose fold" id="story" hidden>' + long + '</div>' +
            '<button type="button" class="more" data-more aria-expanded="false" aria-controls="story">Read the whole story</button>';
+  }
+  // The line under a member's name in the list: its description, or the start of its summary.
+  function blurb(y) {
+    if (y.description) return y.description;
+    if (!y.summary) return '';
+    var div = document.createElement('div');
+    div.innerHTML = cleanHtml(y.summary);
+    return firstSentence(div.textContent);
   }
   function memberDetailHtml(m, x) {
     var features = x.features.length
       ? '<ul>' + x.features.map(function(f) { return '<li>' + featureHtml(f) + '</li>'; }).join('') + '</ul>' : '';
+    // what the member says of itself; failing that, what the card says of the game
     var words = x.summary ? '<p>' + cleanHtml(x.summary) + '</p>'
-              : (x.description ? '<p>' + esc(x.description) + '</p>' : '');
+              : '<p>' + esc(x.description || m.card.description || '') + '</p>';
     // an edition is named for its engine already
     var heading = x.label === engineName(x.engine) ? x.label : x.label + ', ' + engineName(x.engine);
-    // a member with nothing of its own to say gets no section
-    return section(esc(heading), (words || features) ? '<div class="prose small">' + words + features + '</div>' : '');
+    return section(esc(heading), '<div class="prose small">' + words + features + '</div>');
   }
   function renderDetail() {
     var m = findModel(state.open);
@@ -244,7 +253,7 @@ loadHubData('cards.json').then(function(data) {
       ? '<div class="member-grid">' + m.members.map(function(y) {
           return '<button type="button" class="member" data-member="' + esc(y.id) + '" aria-pressed="' + (y.id === x.id) + '">' +
                    '<span class="t">' + esc(y.label) + '</span>' +
-                   (y.description ? '<span class="d">' + esc(y.description) + '</span>' : '') +
+                   (blurb(y) ? '<span class="d">' + esc(blurb(y)) + '</span>' : '') +
                  '</button>';
         }).join('') + '</div>' : '';
     var links = (c.links || []).length
@@ -255,16 +264,14 @@ loadHubData('cards.json').then(function(data) {
                 : '<p class="credit">' + esc([c.meta, m.engines.join(', ')].filter(Boolean).join('. ')) + '</p>';
     var tags = (c.tags || []).length
       ? '<p class="chips">' + c.tags.map(function(t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '';
-    // Two columns: the start screen, and the members with what the selected one says of
-    // itself. A column with nothing in it is left out, so the other takes the width.
-    var screenHtml = section('Start screen', x.startScreen ? '<pre class="screen">' + esc(x.startScreen) + '</pre>' : '');
-    var pickerHtml = section(m.kind ? GROUP_HEADINGS[m.kind] : '', picker);
-    var ownHtml = memberDetailHtml(m, x);
-    var cols = [screenHtml, pickerHtml + ownHtml].filter(Boolean);
-    var colsHtml = cols.length
-      ? '<div class="detail-cols' + (cols.length === 1 ? ' one' : '') + '">' +
-          cols.map(function(h) { return '<div>' + h + '</div>'; }).join('') + '</div>'
+    // A group opens on its members, right under Play, with the selected one's text beside
+    // them. A single game has no members to pick from and goes straight to About.
+    var colsHtml = m.kind
+      ? '<div class="detail-cols"><div>' + section(GROUP_HEADINGS[m.kind], picker) + '</div>' +
+        '<div>' + memberDetailHtml(m, x) + '</div></div>'
       : '';
+    // when the primary has no text of its own, the description is shown beside the members
+    var skipLead = !!m.kind && !m.members.filter(function(y) { return y.primary; })[0].summary;
     detail.innerHTML =
       '<header class="detail-head">' +
         '<button type="button" class="btn-back" data-back>&larr; Library</button>' +
@@ -273,7 +280,7 @@ loadHubData('cards.json').then(function(data) {
         '<a class="btn-play" href="' + playerUrl(x.id) + '">' + esc(playLabel) + '</a>' +
       '</header>' +
       colsHtml +
-      section('About', aboutHtml(c)) +
+      section('About', aboutHtml(c, skipLead)) +
       (c.outroHtml ? '<div class="prose small">' + cleanHtml(c.outroHtml) + '</div>' : '') +
       section('More about this game', links) +
       section('Credits', credits) +

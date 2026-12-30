@@ -28,13 +28,13 @@ Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards
 - One grid, sorted by title. A card shows the title, one line (the first sentence of `description`), the engines of its members, and for a group a count: "5 versions", "16 steps" (the lessons, not counting the finished game) or "3 engines".
 - **Demos and tutorials** is on by default. Off, it hides every card whose tags include `demo` or `tutorial` (for a group, the primary's tags).
 - Search matches the title, description, author and member labels. The Engine filter lists the engines present, with every BASIC dialect under "BASIC"; a group matches when any member does, so Ink still finds Cloak of Darkness. When nothing matches, a line says so.
-- **Clicking a card expands it.** The grid, the filters and the page footer give way to the card: a **Library** button, the title and author, and **Play**. Below them, in two columns (one on a phone): the start screen on the left, the members and the selected member's own text on the right. A column with nothing in it is left out.
-  - **Start screen**: the selected member's `startScreen` (§3.2), shown as the game prints it. Left out when the member has none.
-  - **The members** of a group, as buttons: versions with the primary first and then newest first; steps numbered in order ("3. Scenery", from the label "v03 — Scenery") with the finished game last; engine editions as equals. A member shows its own description when it differs from the group's. Picking one changes the start screen, the member's text and what Play starts; it does not leave the page.
-  - **The selected member**: its `summary` and `features` when the game wrote them (else its own description). A member with none of these has no section.
-  - **About**: the description, then the game's `aboutHtml` and `outroHtml`. A long about text shows the description and a **Read the whole story** button that unfolds the rest.
+- **Clicking a card expands it.** The grid, the filters and the page footer give way to the card: a **Library** button, the title and author, and **Play**. Directly below, for a group, two columns (one on a phone):
+  - **The members**, as buttons, each with a line about itself (its description, or the first sentence of its `summary`): versions with the primary first and then newest first; steps numbered in order ("3. Scenery", from the label "v03 — Scenery") with the finished game last; engine editions as equals. Picking one changes the text beside it and what Play starts; it does not leave the page.
+  - **The selected member**: its `summary` and `features` when the game wrote them, else its description, else the card's description.
+  A single game has no members and goes straight to About. The card does not show the game's opening text: a start screen says little about a game and can mislead.
+  - **About**: the description, then the game's `aboutHtml` and `outroHtml`. In a group whose primary has no `summary`, the description is already beside the members and is not repeated here. A long about text shows the description and a **Read the whole story** button that unfolds the rest.
   - **More about this game**: the game's `links`. **Credits**: its `creditsHtml`, or the author and engines when it has none. **Tags**.
-- A game with no `landing.json` and no walkthrough still has an expanded card: its description, credit line and tags.
+- A game with no `landing.json` still has an expanded card: its description, credit line and tags.
 - Text a game supplies as HTML is cleaned before it is shown: paragraphs, lists, emphasis, code and links (http, https or a path) are kept, headings become small headings, and scripts, styles, classes and handlers are dropped.
 - **Play** is the only way into a game and opens the player (§2.2) on the selected member. A card opens on its primary, or on the first step of a tutorial; with the Engine filter or a collection on, on the first member that matches. The library does not link to a game's bare `play.html` or its landing page.
 - **Library**, Escape, or the browser's Back button closes the card and returns to the grid at the card that was open.
@@ -108,7 +108,6 @@ Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `
 
 What an expanded card shows (§2.1) is read from the game folders when the registry is built:
 
-- `startScreen`, on the card for its primary and on each member: the opening of that game's `walkthrough_output.txt`, up to the first command (at most 18 lines or 1,200 characters). Absent when the game ships no transcript.
 - From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`). Links in this text are written relative to the game's folder and rewritten for the hub; `hub:<page>` is a link into the hub, and for the card and each member its `summary` and `features` from the file's `versions` map.
 
 A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
