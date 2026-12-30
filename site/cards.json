@@ -29,8 +29,7 @@
       "demo"
     ],
     "sourceUrl": "../babel/story.ni",
-    "walkthroughUrl": "../babel/walkthrough.txt",
-    "startScreen": "Babel Fish Puzzle Permutation 2013 - An Homage To Adams and Meretzky\nAn Interactive Fiction by Taupelink\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\n\nVogon Hold\nA squalid room. Along one wall is a dispenser. A large fan, built in to the floor, intermittently blasts a jet of air up into the room. You have items in your inventory. An intercom repeats an unintelligible three-word phrase."
+    "walkthroughUrl": "../babel/walkthrough.txt"
   },
   {
     "id": "cloak-inform7",
@@ -50,7 +49,6 @@
     "sourceUrl": "../cloak-inform7/story.ni",
     "walkthroughUrl": "../cloak-inform7/walkthrough.txt",
     "testsUrl": "../cloak-inform7/tests.html",
-    "startScreen": "Hurrying through the rainswept November night, you're glad to see the bright lights of the Opera House. It's surprising that there aren't more people about but, hey, what do you expect in a cheap demo game...?\n\nCloak of Darkness\nA basic IF demonstration by Roger Firth and Graham Nelson\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\n\nFoyer of the Opera House\nYou are standing in a spacious hall, splendidly decorated in red and gold, with glittering chandeliers overhead. The entrance from the street is to the north, and there are doorways south and west.",
     "versions": [
       {
         "id": "cloak-ink",
@@ -95,8 +93,7 @@
       "demo"
     ],
     "sourceUrl": "../disenchantment12/story.ni",
-    "walkthroughUrl": "../disenchantment12/walkthrough.txt",
-    "startScreen": "Disenchantment Bay\nAn Interactive Fiction\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\n\nCabin\nThe front of the small cabin is entirely occupied with navigational instruments, a radar display, and radios for calling back to shore. Along each side runs a bench with faded blue vinyl cushions, which can be lifted to reveal the storage space underneath. A glass case against the wall contains several fishing rods.\n\nScratched windows offer a view of the surrounding bay, and there is a door south to the deck. A sign taped to one wall announces the menu of tours offered by the Yakutat Charter Boat Company.\n\nThe captain sits at the wheel, steering the boat and occasionally checking the radar readout."
+    "walkthroughUrl": "../disenchantment12/walkthrough.txt"
   },
   {
     "id": "dracula",
@@ -125,7 +122,6 @@
       "Compiled to Glulx (.ulx) and played in-browser via Parchment",
       "Walkthrough, source browser, and IF Hub framed view"
     ],
-    "startScreen": "W E L C O M E\nTO DRACULA'S CASTLE ADVENTURE\nENTER IF YOU DARE\n\nDracula's Castle has a concealed goal. You will learn the goal by exploring your surroundings. The computer will act as your hands and eyes.\n\nImportant words: GET, DROP, LOOK, GO, INVENTORY, PUSH, TIE, HIT, OIL, ROW, OPEN, KILL.\n\nDirection abbreviations: N, S, E, W, U, D.\n\n--- GOOD LUCK ---\n\nDracula's Castle\nAn Interactive Adventure by Anonymous\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\n\nEntrance Hall\nYou are in the Entrance Hall of a dark castle. A sign hangs on the wall.",
     "versions": [
       {
         "id": "dracula-v0",
@@ -181,7 +177,6 @@
       "`use scoring` in the story header",
       "`score visit worth 5` on a room"
     ],
-    "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here.",
     "versions": [
       {
         "id": "familyzoo-v01",
@@ -206,8 +201,7 @@
           "`scenery` for things that belong to the room and cannot be taken",
           "`in the <Room>` to place a thing",
           "`before the game starts` naming who the player is"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side."
+        ]
       },
       {
         "id": "familyzoo-v02",
@@ -231,8 +225,7 @@
           "Exits are declared one way; Chord wires the return trip",
           "`create the Main Path aka path, gravel path` for synonyms the parser accepts",
           "Room descriptions that tell the player where the exits go"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. The main path leads south into the zoo grounds."
+        ]
       },
       {
         "id": "familyzoo-v03",
@@ -256,8 +249,7 @@
           "Several scenery things sharing one room",
           "Writing descriptions that reward a second look",
           "`aka` on scenery, on the `create` line, so EXAMINE FENCE and EXAMINE IRON FENCE both work"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds."
+        ]
       },
       {
         "id": "familyzoo-v04",
@@ -281,8 +273,7 @@
           "`readable` and `on the player reading`",
           "`define phrase brochure-text, verbatim` — text kept exactly as written",
           "TAKE, DROP and INVENTORY come from the standard library"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a zoo brochure and a zoo map here."
+        ]
       },
       {
         "id": "familyzoo-v05",
@@ -306,8 +297,7 @@
           "`a supporter` — things go on it",
           "Putting a thing inside another at creation time",
           "How the room description reports contents it did not have to be told about"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v06",
@@ -331,8 +321,7 @@
           "A container that is also openable",
           "Rooms reached only through something you must open",
           "Descriptions that read correctly whether open or closed"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v07",
@@ -356,8 +345,7 @@
           "`south is blocked while the staff gate is closed: staff-gate-blocked`",
           "`define phrases en-US` — the catalog of refusal keys",
           "UNLOCK, LOCK and the messages the stdlib already knows"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v08",
@@ -381,8 +369,7 @@
           "A portable light source and what carrying it changes",
           "What the engine says when there is no light",
           "A warning sign that tells the player what they need"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v09",
@@ -406,8 +393,7 @@
           "`on the player reading` versus the plain description",
           "A `phrase` block holding multi-paragraph sign text",
           "Why READ and EXAMINE should say different things"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v10",
@@ -431,8 +417,7 @@
           "`on` clauses that fire when a device is used",
           "`define phrase pins, cycling` — a different line each time",
           "`{pins}` — binding a phrase into a description"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v11",
@@ -456,8 +441,7 @@
           "`on the player talking to` for conversation",
           "Describing someone doing something, not just standing there",
           "Why the room description mentions them separately"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v12",
@@ -481,8 +465,7 @@
           "`before` — refuse or redirect an action",
           "`after the player entering` — react to arrival",
           "Where a clause belongs: on the thing, not in a central handler"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v13",
@@ -507,8 +490,7 @@
           "An action that finds its target by trait, not by name",
           "`feedable`, `chatty`, `restless` and animals that carry several traits",
           "Why a trait alone does nothing until an action consults it"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v14",
@@ -532,8 +514,7 @@
           "`define sequence feeding time` — scripted beats in order",
           "Gating a daemon on a condition so it is not always talking",
           "Keeping ambient text from drowning the player's own actions"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v15",
@@ -558,8 +539,7 @@
           "`award visit` inside `after the player entering`",
           "Why awarding is idempotent — revisiting pays nothing",
           "The SCORE command, for free"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       },
       {
         "id": "familyzoo-v16",
@@ -585,8 +565,7 @@
           "Conditions joined with `and`: `while after-hours and the zookeeper is in the Staff Parking Lot`",
           "`, once` on a clause, so a confession is heard one time",
           "`define phrase aside, first-time` beside `define phrase flavor, cycling`, used as `{flavor} {aside}` in a description"
-        ],
-        "startScreen": "Zoo Entrance\nYour family piles out of the car, buzzing with excitement — a whole day at the zoo! You straighten the strap of your backpack and take it all in. You stand before the wrought-iron gates of the Willowbrook Family Zoo. A cheerful welcome sign arches over the entrance, and a small ticket booth sits to one side. A sturdy iron fence runs along either side of the gates. The main path leads south into the zoo grounds.\n\nYou can see a staff keycard, a zoo brochure, a zoo map, and a backpack here."
+        ]
       }
     ]
   },
@@ -610,7 +589,6 @@
     "sourceUrl": "../feverdream/story.ni",
     "walkthroughUrl": "../feverdream/walkthrough.txt",
     "styleUrl": "../feverdream/mood.css",
-    "startScreen": "Fever Dream\nA Perceptual Horror by Anonymous\nRelease 2 / Serial number 261227 / Inform 7 v10.1.2 / D\n\n\nYou wake on a cold floor. Your head aches. You do not remember arriving.\n\nThe air smells of iodine and old paper.\n\nReceiving Room\nFluorescent tubes buzz overhead, one of them flickering at the edge of failure. A long counter divides the room -- scuffed linoleum on your side, dark wood on the other. The only door leads east, into a corridor.\n\nA yellowed form lies on the counter.\n\nA pair of wire-rimmed spectacles sits beside the form.",
     "versions": [
       {
         "id": "fever-dream-sharpee",
@@ -628,8 +606,7 @@
         "sourceUrl": "../fever-dream-sharpee/fever-dream-sharpee.story",
         "walkthroughUrl": "../fever-dream-sharpee/walkthrough.txt",
         "testsUrl": "../fever-dream-sharpee/tests.html",
-        "styleUrl": "../fever-dream-sharpee/fever-dream-sharpee.css",
-        "startScreen": "Receiving Room\nFluorescent tubes buzz overhead, one flickering at the far end. A long counter divides the room — scuffed linoleum on your side, dark wood on the other. A door leads east.\n\nYou can see spectacles here."
+        "styleUrl": "../fever-dream-sharpee/fever-dream-sharpee.css"
       }
     ]
   },
@@ -652,7 +629,6 @@
     ],
     "sourceUrl": "../guess-the-verb-inform7/story.ni",
     "walkthroughUrl": "../guess-the-verb-inform7/walkthrough.txt",
-    "startScreen": "Guess the Verb\nA Parser Puzzle Laboratory by John Googol\nRelease 1 / Serial number 260325 / Inform 7 v10.1.2 / D\nYour grandmother's letter said she left something for you in this old house.\n\nType HELP if you get stuck, or VERBS for a list of commands.\n\nFront Porch\nA sagging wooden porch wraps around the front of the house. A woven doormat lies before the front door. A tarnished brass doorbell is set beside the frame.\n\nThe front door leads inside to the east.\n\nYou can see a front door here.",
     "versions": [
       {
         "id": "guess-the-verb-sharpee",
@@ -670,8 +646,7 @@
         "description": "A Sharpee game about reducing guess-the-verb frustration. Explore your grandmother's old house using natural language.",
         "sourceUrl": "../guess-the-verb-sharpee/guess-the-verb-sharpee.story",
         "walkthroughUrl": "../guess-the-verb-sharpee/walkthrough.txt",
-        "testsUrl": "../guess-the-verb-sharpee/tests.html",
-        "startScreen": "Loading story from: C:\\code\\text-games\\sharpee\\guess-the-verb-sharpee\n\n--- Play Mode ---  (/quit or /q to exit)\n\nGuess the Verb\nExplore your grandmother's old house and find the family heirloom she left behind. Every room tests a different verb pattern.\nBy John Googol\nStory v2.0.0\n\nFront Porch\nA sagging wooden porch wraps around the front of the house. A woven doormat lies before the front door. A tarnished brass doorbell is set beside the frame.\n\nThe front door leads inside to the east.\n\nYou can see a woven doormat here."
+        "testsUrl": "../guess-the-verb-sharpee/tests.html"
       }
     ]
   },
@@ -707,8 +682,7 @@
     ],
     "sourceUrl": "../hello-chord/hello-chord.story",
     "walkthroughUrl": "../hello-chord/walkthrough.txt",
-    "testsUrl": "../hello-chord/tests.html",
-    "startScreen": "Porch\nThe rain has chased you under the porch of a small stone church. Somewhere above, a bell tower waits for someone to give it a reason."
+    "testsUrl": "../hello-chord/tests.html"
   },
   {
     "id": "ink-story",
@@ -739,8 +713,7 @@
     ],
     "sourceUrl": "../larva/story.ni",
     "walkthroughUrl": "../larva/walkthrough.txt",
-    "testsUrl": "../larva/tests.html",
-    "startScreen": "Fifty Ways to Leave Your Larva\nAn Interactive Fiction\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\n\nBeekeeper's Palace\nYou can see Wasp and Drone here."
+    "testsUrl": "../larva/tests.html"
   },
   {
     "id": "lostinnewyork",
@@ -772,7 +745,6 @@
     ],
     "sourceUrl": "../sample/story.ni",
     "walkthroughUrl": "../sample/walkthrough.txt",
-    "startScreen": "Sample\nAn Interactive Fiction by Claude Code\nRelease 1 / Serial number 260322 / Inform 7 v10.1.2 / D\nA practice game for learning Inform 7.\n\nEntrance Hall\nA grand hall with marble floors and high ceilings. A crystal chandelier hangs overhead. Exits lead north to a library, east to a kitchen, and south to a garden.\n\nYou can see a brass key here.",
     "versions": [
       {
         "id": "sample-sharpee",
@@ -788,8 +760,7 @@
         "description": "A small treasure hunt through a house and its garden: a brass key, a journal with one readable clue, and things hidden where water meets stone. Written as a practice game, once in Inform 7 and once in Chord, so you can play the two side by side.",
         "sourceUrl": "../sample-sharpee/sample-sharpee.story",
         "walkthroughUrl": "../sample-sharpee/walkthrough.txt",
-        "testsUrl": "../sample-sharpee/tests.html",
-        "startScreen": "Entrance Hall\nA grand hall with marble floors and high ceilings. A crystal chandelier hangs overhead. Exits lead north to a library, east to a kitchen, and south to a garden.\n\nYou can see a brass key here."
+        "testsUrl": "../sample-sharpee/tests.html"
       }
     ]
   },
@@ -807,8 +778,7 @@
     ],
     "sourceUrl": "../seasons/story.ni",
     "walkthroughUrl": "../seasons/walkthrough.txt",
-    "styleUrl": "../seasons/mood.css",
-    "startScreen": "Seasons\nA Cycle Without End by Anonymous\nRelease 1 / Serial number 260922 / Inform 7 v10.1.2 / D\nA meditation in four movements.\n\nWinter\nBare branches scratch against a pale sky. Snow blankets everything in heavy silence, muffling your footsteps.\n\nA path leads south toward warmth, or north into falling leaves."
+    "styleUrl": "../seasons/mood.css"
   },
   {
     "id": "wumpus-sharpee",
@@ -827,8 +797,7 @@
     ],
     "sourceUrl": "../wumpus-sharpee/wumpus-sharpee.story",
     "walkthroughUrl": "../wumpus-sharpee/walkthrough.txt",
-    "testsUrl": "../wumpus-sharpee/tests.html",
-    "startScreen": "Shambles\nThe passage has been widened, and not by water. The tool marks are gouges, four at a time, and they are at the height of your shoulder. Tunnels lead south and west."
+    "testsUrl": "../wumpus-sharpee/tests.html"
   },
   {
     "id": "zork1",
@@ -878,7 +847,7 @@
         "url": "../zork1/fdesc.html"
       }
     ],
-    "startScreen": "Zork I - The Great Underground Empire\nAn Interactive Fiction by Infocom (translated to Inform 7)\nRelease 4 / Serial number 261013 / Inform 7 v10.1.2 / D\nCurrent\nTranslated to Inform 7 by John Escobedo\nOriginal by Marc Blank, Dave Lebling, Bruce Daniels, and Tim Anderson\nCopyright (c) 1981-1986 Infocom, Inc. ZIL source released under MIT License.\n\nWest of House\nYou are standing in an open field west of a white house, with a boarded front door.\n\nThere is a small mailbox here.",
+    "summary": "The working copy, where new work lands first. Everything in v3, with changes in progress toward v4: richer descriptions, a more forgiving parser and quality-of-life polish. It changes as work goes on; the numbered versions are frozen.",
     "versions": [
       {
         "id": "zork1-v3",
@@ -907,8 +876,7 @@
           "<strong>Sword glow</strong>: blue screen-edge vignette when the sword detects danger",
           "<strong>Platform themes</strong>: in the IF Hub player, toggle between the native multimedia overlay and 10 retro platform styles (MS-DOS, Apple II, Commodore 64, and more)",
           "Inherits all v2 bug fixes and v1 content"
-        ],
-        "startScreen": "Zork I - The Great Underground Empire\nAn Interactive Fiction by Infocom (translated to Inform 7)\nRelease 3 / Serial number 260908 / Inform 7 v10.1.2 / D\nv3: Multimedia\nTranslated to Inform 7 by John Escobedo\nOriginal by Marc Blank, Dave Lebling, Bruce Daniels, and Tim Anderson\nCopyright (c) 1981-1986 Infocom, Inc. ZIL source released under MIT License.\n\nWest of House\nYou are standing in an open field west of a white house, with a boarded front door.\n\nThere is a small mailbox here."
+        ]
       },
       {
         "id": "zork1-v2",
@@ -934,8 +902,7 @@
           "Fix: Lit match survived death and resurrection (<a href=\"https://github.com/Johnesco/zork1/issues/11\">#11</a>)",
           "Fix: Weapon penalty applied even on combat misses (<a href=\"https://github.com/Johnesco/zork1/issues/4\">#4</a>)",
           "Translation fixes: 12 behavioral differences found via transcript comparison (<a href=\"https://github.com/Johnesco/zork1/issues/63\">#63</a>)"
-        ],
-        "startScreen": "Zork I - The Great Underground Empire\nAn Interactive Fiction by Infocom (translated to Inform 7)\nRelease 2 / Serial number 260908 / Inform 7 v10.1.2 / D\nv2: Bug Fixes & Testing\nTranslated to Inform 7 by John Escobedo\nOriginal by Marc Blank, Dave Lebling, Bruce Daniels, and Tim Anderson\nCopyright (c) 1981-1986 Infocom, Inc. ZIL source released under MIT License.\n\nWest of House\nYou are standing in an open field west of a white house, with a boarded front door.\n\nThere is a small mailbox here."
+        ]
       },
       {
         "id": "zork1-v1",
@@ -955,8 +922,7 @@
           "377 missing text responses restored from ZIL source in a 6-phase audit (<a href=\"https://github.com/Johnesco/zork1/issues/44\">#44</a>)",
           "Dead player ghost state &mdash; explore as spirit with dimly-lit rooms and prayer resurrection",
           "Sword glow scans adjacent rooms and detects all three villains, matching ZIL logic"
-        ],
-        "startScreen": "Zork I - The Great Underground Empire\nAn Interactive Fiction by Infocom (translated to Inform 7)\nRelease 1 / Serial number 260401 / Inform 7 v10.1.2 / D\nv1: The Port\nTranslated to Inform 7 by John Escobedo\nOriginal by Marc Blank, Dave Lebling, Bruce Daniels, and Tim Anderson\nCopyright (c) 1981-1986 Infocom, Inc. ZIL source released under MIT License.\n\nWest of House\nYou are standing in an open field west of a white house, with a boarded front door.\n\nThere is a small mailbox here."
+        ]
       },
       {
         "id": "zork1-v0",
@@ -977,8 +943,7 @@
           "Annotation toggle explaining game engine and puzzle mechanics",
           "Playable game compiled from the original ZIL using <a href=\"https://foss.heptapod.net/zilf/zilf\">ZILF</a>, the open-source ZIL compiler, producing a Z-machine story file (.z3)",
           "Runs in-browser via <a href=\"https://github.com/curiousdannii/parchment\">Parchment</a>, a JavaScript Z-machine interpreter &mdash; no downloads required"
-        ],
-        "startScreen": " West of House                               Score: 0        Moves: 0\n\nZORK I: The Great Underground Empire\nInfocom interactive fiction - a fantasy story\nCopyright (c) 1981, 1982, 1983, 1984, 1985, 1986 Infocom, Inc. All rights\nreserved.\nZORK is a registered trademark of Infocom, Inc.\nRelease 1 / Serial number 260217\n\nWest of House\nYou are standing in an open field west of a white house, with a boarded\nfront door.\nThere is a small mailbox here."
+        ]
       }
     ]
   }

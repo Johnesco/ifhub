@@ -313,36 +313,6 @@ def version_label(gid: str, entry: dict, game_meta: dict) -> str:
 
 # ── What an expanded card shows (#152) ─────────────────────────────────────
 
-START_SCREEN_MAX_LINES = 18
-START_SCREEN_MAX_CHARS = 1200
-
-
-def start_screen(game_dir: Path | None) -> str:
-    """The opening of a game's walkthrough_output.txt: everything before the first command."""
-    if game_dir is None:
-        return ""
-    out = game_dir / "walkthrough_output.txt"
-    if not out.is_file():
-        return ""
-    try:
-        text = out.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return ""
-    lines: list[str] = []
-    for line in text.splitlines():
-        if line.lstrip().startswith(">"):
-            break
-        lines.append(line.rstrip())
-    while lines and not lines[0]:
-        lines.pop(0)
-    while lines and not lines[-1]:
-        lines.pop()
-    clipped = "\n".join(lines[:START_SCREEN_MAX_LINES])
-    if len(clipped) > START_SCREEN_MAX_CHARS:
-        clipped = clipped[:START_SCREEN_MAX_CHARS].rsplit(" ", 1)[0] + " …"
-    return clipped
-
-
 def load_landing(game_dir: Path | None) -> dict:
     """A game folder's optional landing.json: the long text its card and landing page show."""
     if game_dir is None:
@@ -380,15 +350,12 @@ def game_html(game_id: str, html: str) -> str:
 
 def add_member_detail(target: dict, game_id: str, blurbs: dict,
                       dirs: dict[str, Path]) -> None:
-    """A member's own summary, feature list and start screen, when it has them."""
+    """A member's own summary and feature list, when it has them."""
     blurb = blurbs.get(game_id) or {}
     if blurb.get("summary"):
         target["summary"] = blurb["summary"]
     if blurb.get("features"):
         target["features"] = list(blurb["features"])
-    screen = start_screen(dirs.get(game_id))
-    if screen:
-        target["startScreen"] = screen
 
 
 def add_card_detail(card: dict, game_id: str, dirs: dict[str, Path]) -> dict:
