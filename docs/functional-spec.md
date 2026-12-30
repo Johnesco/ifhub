@@ -89,6 +89,7 @@ Every address in the registry is relative to the hub's folder (`../zork1/play.ht
 | Field | Meaning |
 |---|---|
 | `id` | the game folder name, e.g. `zork1-v3` |
+| `listed` | `false` for a hidden game (`hub = hidden`): the player opens it by `?game=<id>`, but it has no card, is no card's member, and is in no other game's version, step or engine menu. Absent for a listed game |
 | `title`, `author`, `description` | from the conf; `author` is the card subtitle |
 | `engine`, `tags` | used by collections and by the source highlighter |
 | `playUrl` | `../<game>/play.html`, always present |
@@ -104,7 +105,7 @@ Every address in the registry is relative to the hub's folder (`../zork1/play.ht
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from the listed entries of `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
 
 What an expanded card shows (§2.1) is read from the game folders when the registry is built:
 
@@ -183,4 +184,4 @@ Games with embedded blorb audio play it through their own Parchment copy. Once a
 
 ## 8. Building and publishing
 
-The hub does not build or test games. Each engine workspace has a `tools/build.py`; the hub's `tools/ship.py` verifies the folder, writes the landing page, sets `hub = yes`, publishes the game repo, and only then regenerates the data files and pushes the hub — so a failed publish leaves the hub unchanged rather than listing a game that 404s. `tools/check_links.py --deployed` audits the registry against the live site, and `tools/check_drift.py` reports which games carry a stale copy of the Pages workflow or landing page the hub wrote into them (`--fix` re-publishes them; `--deployed` reads each remote's default branch instead of the folder, which is what catches a publish that landed somewhere Pages does not deploy from). See `docs/publishing.md`.
+The hub does not build or test games. Each engine workspace has a `tools/build.py`; the hub's `tools/ship.py` verifies the folder, writes the landing page, marks the game shipped (`hub = hidden` unless it is already listed), publishes the game repo, and only then regenerates the data files and pushes the hub — so a failed publish leaves the hub unchanged rather than listing a game that 404s. `tools/check_links.py --deployed` audits the registry against the live site, and `tools/check_drift.py` reports which games carry a stale copy of the Pages workflow or landing page the hub wrote into them (`--fix` re-publishes them; `--deployed` reads each remote's default branch instead of the folder, which is what catches a publish that landed somewhere Pages does not deploy from). See `docs/publishing.md`.

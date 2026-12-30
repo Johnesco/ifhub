@@ -11,7 +11,7 @@ A game **runs** on its own. `play.html` is self-contained, its engine workspace 
 | What the hub writes into a game repo | Where |
 |---|---|
 | `index.html`, the landing page | `ship.py` `generate_landing()` |
-| the `hub = yes\|no` line in the game's own `ifhub.conf` | `ship.py` `set_hub_flag()` |
+| the `hub = yes\|hidden\|no` line in the game's own `ifhub.conf` | `ship.py` `set_hub_flag()` |
 | `.github/workflows/deploy-pages.yml`, overwritten wholesale | `publish.py` `ensure_workflow()` |
 | deletion of a `source.html` / `walkthrough.html` an older hub generated | `ship.py` `stale_wrappers()` |
 
