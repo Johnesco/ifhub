@@ -34,7 +34,9 @@ python tools/ship.py <game>              # verify contract, wrapper pages, regis
 python tools/ship.py <game> --local      # register only (local preview)
 python tools/ship.py <game> --refresh-pages   # rewrite the landing page from the current template
 python tools/ship.py <game> --clean-wrappers  # delete source.html / walkthrough.html an older hub generated
-python tools/ship.py <game> --unlist          # hide a game from the hub (hub = no) and push the registry
+python tools/ship.py <game>... --list        # list game(s) in the hub (hub = yes); visibility only, nothing republished
+python tools/ship.py <game>... --unlist      # take game(s) out of the hub (hub = no); visibility only
+python tools/ship.py --status                # which games the hub lists
 
 # Maintenance
 python tools/build_games.py              # regenerate site/games.json + site/cards.json from every ifhub.conf
@@ -73,7 +75,7 @@ ifhub/
 └── .claude/launch.json      ← hub-site: tools/serve.py on port 8892 (what the Browser pane's preview runs)
 ```
 
-**Game discovery:** `build_games.py` scans each root in `workspaces.json` for subfolders containing an `ifhub.conf`. A game is listed when its conf says `hub = yes`; `ship.py <game> --unlist` sets it back to `no`. Card text (title, subtitle from `author`, description) comes from the same conf, so nothing in `games.json` or `cards.json` is hand-maintained.
+**Game discovery:** `build_games.py` scans each root in `workspaces.json` for subfolders containing an `ifhub.conf`. A game is listed when its conf says `hub = yes`. Publishing and listing are separate (#156): `ship.py <game>` puts a game online at its own address without changing that line, and `ship.py <game>... --list` / `--unlist` change the line without publishing. Card text (title, subtitle from `author`, description) comes from the same conf, so nothing in `games.json` or `cards.json` is hand-maintained.
 
 ## Hub behavior worth knowing
 

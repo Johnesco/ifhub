@@ -49,7 +49,7 @@ sourceLabel = babel.ni           # optional label for the source toolbar
 style = overlay.css              # optional: a stylesheet to show in the CSS tab
 walkthrough = walkthrough.txt    # optional
 sound = blorb                    # optional: game has embedded audio
-hub = yes                        # ship.py sets this; the game is listed only when it is yes
+hub = yes                        # the hub lists the game only when this is yes (ship.py --list / --unlist)
 ```
 
 Games that belong together are grouped into one card: `versionPrimary = yes` on the one that opens first, `versionOf = <primary>` and `versionLabel = ...` on the others. `groupKind` on the primary says what the group is: `versions` (the default: releases of one game), `steps` (ordered lessons) or `editions` (the same game in several engines). See `reference/multi-version-guide.md`.
@@ -83,17 +83,20 @@ python tools/ship.py <game> --local           # register only; preview the hub o
 python tools/ship.py <game> --refresh-pages   # rewrite index.html from the current template
 python tools/ship.py <game> --clean-wrappers  # delete source.html / walkthrough.html an older hub generated
 python tools/ship.py <game> --message "msg"   # commit message for the game repo
-python tools/ship.py <game> --unlist          # hide the game (hub = no) and push the registry
+python tools/ship.py <game>... --list         # list the game(s) in the hub (hub = yes); nothing is republished
+python tools/ship.py <game>... --unlist       # take the game(s) out of the hub (hub = no); nothing is republished
+python tools/ship.py --status                 # which games the hub lists
 ```
 
 Steps, in order:
 
 1. **Contract check** — `ifhub.conf` with `engine` and `title`, `play.html` present, `source =` (if given) exists.
 2. **Landing page** — `index.html` via `tools/web/generate_pages.py` when missing. Source and walkthrough views are not files in the game folder; the hub renders them from the raw source and the walkthrough txt files.
-3. **Mark listed** — sets `hub = yes` in `ifhub.conf`, so the flag ships with the game in step 4.
-4. **Publish** — `tools/publish.py` commits everything in the game folder and pushes to `<org>/<game>`; on a first publish it creates the repo, adds the Pages workflow, and enables Pages. Every git and gh step is checked: if any fails the script exits non-zero and shipping stops here, with the hub registry untouched. The org is `IFHUB_GH_ORG` (default `Johnesco`); the commits carry `Co-Authored-By: $IFHUB_COAUTHOR` when that is set and no trailer otherwise, so set it when Claude is driving and leave it unset when you ship by hand. It refuses to publish from any branch but the one the remote deploys from (a clean checkout left on a feature branch would otherwise commit, push, deploy nothing, and report success), and it finishes a push that an earlier run committed but failed to send. It also refuses when `origin` points at any repo other than `<org>/<game>`, so a mis-set remote cannot push a game into some other repository.
-5. **Register** — runs `tools/build_games.py`, which regenerates `site/games.json` and `site/cards.json` from every `ifhub.conf` under the `workspaces.json` roots. Title, author (the card subtitle), description, tags, and version fields come from the conf; URL fields (`sourceUrl`, `walkthroughUrl`, `testsUrl`, `landingUrl`) are only emitted when the file exists.
-6. **Push hub** — `tools/push_hub.py` regenerates the registry once more, commits `site/games.json`, `cards.json`, `hubs.json`, and pushes. The hub redeploys from `master`.
+3. **Publish** — `tools/publish.py` commits everything in the game folder and pushes to `<org>/<game>`; on a first publish it creates the repo, adds the Pages workflow, and enables Pages. Every git and gh step is checked: if any fails the script exits non-zero and shipping stops here, with the hub registry untouched. The org is `IFHUB_GH_ORG` (default `Johnesco`); the commits carry `Co-Authored-By: $IFHUB_COAUTHOR` when that is set and no trailer otherwise, so set it when Claude is driving and leave it unset when you ship by hand. It refuses to publish from any branch but the one the remote deploys from (a clean checkout left on a feature branch would otherwise commit, push, deploy nothing, and report success), and it finishes a push that an earlier run committed but failed to send. It also refuses when `origin` points at any repo other than `<org>/<game>`, so a mis-set remote cannot push a game into some other repository.
+4. **Register** — runs `tools/build_games.py`, which regenerates `site/games.json` and `site/cards.json` from every `ifhub.conf` under the `workspaces.json` roots. Title, author (the card subtitle), description, tags, and version fields come from the conf; URL fields (`sourceUrl`, `walkthroughUrl`, `testsUrl`, `landingUrl`) are only emitted when the file exists.
+5. **Push hub** — `tools/push_hub.py` regenerates the registry once more, commits `site/games.json`, `cards.json`, `hubs.json`, and pushes. The hub redeploys from `master`.
+
+**Publishing and listing are separate (#156).** Shipping puts a game online at its own address, `<org>.github.io/<game>/play.html`, and never changes whether the hub lists it. The hub lists a game when its `ifhub.conf` says `hub = yes`. `--list` and `--unlist` change only that line: they take several games, rebuild the registry once and push the hub, and no game is rebuilt or republished. `--list` refuses a game that is not online. The changed `ifhub.conf` is committed in the game's repo, and pushed only when it is that repo's one unpushed commit, so a visibility change never publishes other work. A new game is not listed by its first ship; run `--list` when it is ready.
 
 **Publishing comes before registering on purpose.** The registry is what puts a card on the live hub, so it is not written until the game is actually online. A failed publish leaves the hub exactly as it was, rather than advertising a URL that 404s (#101, #98).
 
