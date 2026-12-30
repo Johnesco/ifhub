@@ -28,30 +28,26 @@ Steps:
     1. verify the contract
     2. write the game's landing page (index.html) when missing
        (--refresh-pages rewrites it from the current template)
-    3. mark shipped: a game with no `hub =` line (or `hub = no`) gets `hub = hidden`;
-       a game that is already listed or hidden keeps its line
-    4. publish the folder to <org>.github.io/<game>/                   (skipped with --local)
-    5. register: rebuild site/games.json + site/cards.json
-    6. commit and push the hub registry so the live hub knows it       (skipped with --local)
+    3. publish the folder to <org>.github.io/<game>/                   (skipped with --local)
+    4. register: rebuild site/games.json + site/cards.json
+    5. commit and push the hub registry                                (skipped with --local)
 
 Publishing comes before registering on purpose. The registry is what puts a card on
 the live hub, so it is not written until the game is actually online; a failed publish
 leaves the hub untouched rather than advertising a URL that 404s (#101, #98).
-With --local the registry is rebuilt on disk at step 4 and nothing is published.
+With --local the registry is rebuilt on disk at step 3 and nothing is published.
 
-Publishing and listing are separate (#156). Shipping puts a game online, where it plays
-by its address: app.html?game=<game>. Whether the library shows it is the `hub =` line:
+Publishing and listing are separate (#156). Shipping puts a game online at its own
+address, <org>.github.io/<game>/play.html, and never changes whether the hub lists it.
+The hub lists a game when its ifhub.conf says `hub = yes`; with `hub = no`, or no line,
+the hub does not know the game and it plays only at its own address.
 
-    hub = yes       listed: a card in the library
-    hub = hidden    shipped and playable by its address, not in the library
-    hub = no        (or no line) not in the hub's registry at all
-
---list and --unlist change that line and nothing else: `yes` and `hidden`. They take one
+--list and --unlist change that line and nothing else: `yes` and `no`. They take one
 game or several, rebuild the registry once and push the hub (unless --local). Nothing is
 rebuilt or republished. --list refuses a game that is not online. The changed ifhub.conf
 is committed in the game's repo; it is pushed only when that is the repo's one unpushed
 commit, so a visibility change never publishes other work.
---status prints every game folder and whether it is listed, hidden or not registered.
+--status prints every game folder and whether the hub lists it.
 --clean-wrappers deletes source.html / walkthrough.html that an older hub generated into the
 folder (source.html is kept when the conf says sourceBrowser = yes), then continues shipping.
 """
@@ -224,18 +220,18 @@ def set_visibility(game_dirs: list[Path], value: str, local: bool) -> None:
         if value == "yes":
             print(output.green(f"  {d.name}: listed in the library"))
         else:
-            print(output.green(f"  {d.name}: hidden; still plays at app.html?game={d.name}"))
+            print(output.green(f"  {d.name}: not listed; if published it still plays at "
+                               f"https://{paths.GH_ORG.lower()}.github.io/{d.name}/play.html"))
 
 
 def print_status() -> None:
-    """Every game folder and how far it has come: listed, hidden, or not registered."""
-    groups: dict[str, list[str]] = {build_games.LISTED: [], build_games.HIDDEN: [], build_games.UNREGISTERED: []}
+    """Every game folder and whether the hub lists it."""
+    groups: dict[str, list[str]] = {"listed": [], "not listed": []}
     for name, game_dir in sorted(build_games.discover_game_dirs().items()):
         conf = build_games.parse_conf(game_dir / "ifhub.conf")
-        groups[build_games.hub_state(conf)].append(name)
-    notes = {build_games.LISTED: "in the library",
-             build_games.HIDDEN: "playable by address, not in the library",
-             build_games.UNREGISTERED: "not in the hub's registry"}
+        groups["listed" if build_games.as_bool(conf.get("hub")) else "not listed"].append(name)
+    notes = {"listed": "hub = yes: in the library",
+             "not listed": "the hub does not know it; a published game plays at its own address"}
     for state, names in groups.items():
         print(output.bold(f"{state} ({len(names)}): {notes[state]}"))
         for n in names:
@@ -254,9 +250,9 @@ def main() -> None:
     parser.add_argument("--list", action="store_true", dest="list_games",
                         help="Set hub = yes: show the game(s) in the library. Nothing is republished")
     parser.add_argument("--unlist", action="store_true",
-                        help="Set hub = hidden: take the game(s) out of the library; they still play by address")
+                        help="Set hub = no: take the game(s) out of the hub; a published game still plays at its own address")
     parser.add_argument("--status", action="store_true",
-                        help="Print which games are listed, hidden or not registered")
+                        help="Print which games the hub lists")
     parser.add_argument("--clean-wrappers", action="store_true",
                         help="Delete source.html / walkthrough.html left behind by the old hub-generated pages")
     args = parser.parse_args()
@@ -269,7 +265,7 @@ def main() -> None:
     if args.list_games and args.unlist:
         parser.error("--list and --unlist cannot be combined")
     if args.list_games or args.unlist:
-        set_visibility([resolve_game(g) for g in args.games], "yes" if args.list_games else "hidden", args.local)
+        set_visibility([resolve_game(g) for g in args.games], "yes" if args.list_games else "no", args.local)
         return
     if len(args.games) > 1:
         parser.error("ship one game at a time; only --list and --unlist take several")
@@ -303,29 +299,23 @@ def main() -> None:
     try:
         print(output.bold("2. landing page"))
         generate_landing(game_dir, conf, args.refresh_pages)
-        print(output.bold("3. mark shipped"))
-        state = build_games.hub_state(conf)
-        if state == build_games.UNREGISTERED:
-            set_hub_flag(game_dir, "hidden")
-            state = build_games.HIDDEN
-        else:
-            print(f"  ifhub.conf: hub = {conf.get('hub')} (unchanged)")
+        listed = build_games.as_bool(conf.get("hub"))
     except RuntimeError as e:
         print(output.red(f"=== ship failed: {e} ==="))
         sys.exit(1)
 
     if args.local:
-        print(output.bold("4. register"))
+        print(output.bold("3. register"))
         build_games.main()
         print()
-        output.skip("--local: not publishing. The game is registered in the on-disk hub.")
+        output.skip("--local: not publishing. The on-disk registry is rebuilt" + ("." if listed else "; the game is not listed (--list)."))
         print(f"  Preview:  python tools/serve.py, then http://127.0.0.1:8892/ifhub/app.html?game={name}")
         return
 
     # Publish before registering. The registry is what puts a card on the live hub, so
     # it must not be written until the game is actually online — otherwise a failed
     # publish leaves the hub advertising a 404 (#101, #98).
-    print(output.bold("4. publish"))
+    print(output.bold("3. publish"))
     cmd = [sys.executable, paths.TOOLS_DIR / "publish.py", name]
     if args.message:
         cmd.append(args.message)
@@ -334,10 +324,10 @@ def main() -> None:
         output.fail("the hub registry was not written, so nothing on the live hub points at this game")
         sys.exit(1)
 
-    print(output.bold("5. register"))
+    print(output.bold("4. register"))
     build_games.main()
 
-    print(output.bold("6. push hub"))
+    print(output.bold("5. push hub"))
     if run([sys.executable, paths.TOOLS_DIR / "push_hub.py", name]):
         print(output.red("=== ship failed at push hub ==="))
         sys.exit(1)
@@ -345,10 +335,11 @@ def main() -> None:
     print()
     print(output.green(output.bold("=== shipped ===")))
     print(f"  Game:  https://{paths.GH_ORG.lower()}.github.io/{name}/play.html")
-    print(f"  Hub:   https://{paths.GH_ORG.lower()}.github.io/ifhub/app.html?game={name}")
+    if listed:
+        print(f"  Hub:   https://{paths.GH_ORG.lower()}.github.io/ifhub/app.html?game={name}")
     print("  (Pages redeploys take a minute or two)")
-    if state == build_games.HIDDEN:
-        print(f"  Hidden: it plays at the Hub address above but has no card in the library.")
+    if not listed:
+        print("  Not listed: it plays at the address above and the hub does not show it.")
         print(f"  List it:  python tools/ship.py {name} --list")
 
 

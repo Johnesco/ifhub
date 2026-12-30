@@ -39,25 +39,6 @@ def as_bool(val: str | None) -> bool:
     return (val or "").strip().lower() in TRUE_VALUES
 
 
-# `hub =` in ifhub.conf says how far a game has come (#156):
-#   yes      listed: in the registry and on a card in the library
-#   hidden   shipped: in the registry, playable by its address, not in the library
-#   no, or no line at all   not in the registry
-LISTED, HIDDEN, UNREGISTERED = "listed", "hidden", "unregistered"
-
-
-def hub_state(conf: dict) -> str:
-    value = (conf.get("hub") or "").strip().lower()
-    if value in TRUE_VALUES:
-        return LISTED
-    return HIDDEN if value == "hidden" else UNREGISTERED
-
-
-def is_listed(entry: dict) -> bool:
-    """A games.json entry the library shows. Hidden entries carry "listed": false."""
-    return entry.get("listed", True) is not False
-
-
 # ── Config parsing ──────────────────────────────────────────────────────────
 
 def parse_conf(path: Path) -> dict:
@@ -242,21 +223,16 @@ def build_entry(game_id: str, conf: dict, deploy_dir: Path,
 def build_entries_for_dir(deploy_dir: Path) -> list[dict]:
     """Return the games.json entry contributed by one deploy dir (0 or 1).
 
-    `hub = yes` lists the game; `hub = hidden` registers it without listing it, so it
-    plays by its address and stays out of the library (#156). That line is the only
-    'which games does the hub know' signal.
+    A game must set `hub = yes` in its ifhub.conf to be listed; that flag is
+    the only 'which games appear in the hub' signal.
     """
     conf = parse_conf(deploy_dir / "ifhub.conf")
-    state = hub_state(conf)
-    if state == UNREGISTERED:
+    if not as_bool(conf.get("hub")):
         return []
     # The id comes from the deploy dir name. (The conf's optional `name`
     # field is cosmetic, left for human reference.)
     deploy_name = deploy_dir.name
-    entry = build_entry(deploy_name, conf, deploy_dir, paths.game_url(deploy_name).rstrip("/"))
-    if state == HIDDEN:
-        entry["listed"] = False
-    return [entry]
+    return [build_entry(deploy_name, conf, deploy_dir, paths.game_url(deploy_name).rstrip("/"))]
 
 
 # ── Cards (version-group collapsing) ───────────────────────────────────────
@@ -587,13 +563,10 @@ def main() -> None:
     all_entries.sort(key=lambda e: e["id"])
 
     _write_json(games_path, all_entries)
-    listed = [e for e in all_entries if is_listed(e)]
-    hidden = len(all_entries) - len(listed)
     print(f"  games.json: wrote {len(all_entries)} entries "
-          f"from {len(dirs)} deploy dir(s)" + (f" ({hidden} hidden)" if hidden else ""))
+          f"from {len(dirs)} deploy dir(s)")
 
-    # The library shows listed games only; a hidden game has no card and is no card's member.
-    cards = _build_cards(listed, dirs)
+    cards = _build_cards(all_entries, dirs)
     _write_json(cards_path, cards)
     print(f"  cards.json: wrote {len(cards)} cards")
 
