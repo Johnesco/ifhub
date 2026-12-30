@@ -180,6 +180,28 @@ a.chip:hover { color: var(--accent, #e8d090); border-color: var(--accent, #e8d09
   gap: 8px 40px;
   margin-top: 4px;
 }
+/* The chosen member: its text and its Play button, in view while the list scrolls (#166).
+   Text taller than the window scrolls inside; Play stays at the foot. */
+.chosen.inline { display: none; }
+.chosen.side {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 24px);
+}
+.chosen-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* before the page has scrolled the column starts below the header, so its foot can be under
+   the window: Play then rides the window's lower edge */
+.chosen-play {
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--page-bg, #0a0a0a);
+}
+.chosen-play .btn-play { width: 100%; }
 .detail h3 {
   margin: 22px 0 8px;
   font-size: 0.92em;
@@ -230,12 +252,34 @@ body.detail-open .notice { display: none; }
 }
 .credits a { color: var(--muted, #aa9966); }
 
+/* No room for two columns: the list is one column of names, and the chosen member opens in
+   place, its text and its Play button right under its name (#166). */
+@media (max-width: 760px) {
+  .detail-cols { grid-template-columns: minmax(0, 1fr); }
+  .chosen.side { display: none; }
+  .member-grid { grid-template-columns: minmax(0, 1fr); }
+  .member .d { display: none; }
+  .member[aria-pressed="true"] { border-radius: 4px 4px 0 0; }
+  .chosen.inline {
+    display: block;
+    margin-top: -9px;
+    padding: 0 10px 2px;
+    border: 1px solid var(--accent, #e8d090);
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background: var(--card-bg, #111);
+  }
+  .chosen.inline h3 { display: none; }
+  .chosen.inline .chosen-text { overflow: visible; padding-top: 6px; }
+  /* long text: Play rides the window's lower edge until the end of the text reaches it */
+  .chosen.inline .chosen-play { background: var(--card-bg, #111); padding: 8px 0 10px; }
+}
 @media (max-width: 600px) {
   body { padding: 24px 14px 48px; }
   .masthead h1 { font-size: 1.55em; }
   .controls input[type="search"] { flex: 1 1 100%; width: auto; }
-  .detail-cols { grid-template-columns: minmax(0, 1fr); }
   .detail-head .btn-play { flex: 1 1 auto; }
+
 }
 /* CRT over the whole page: fixed to the viewport, above everything, taking no
    pointer input. crt.css draws the lines; themes.js sizes them. */
