@@ -20,6 +20,8 @@ import build_games
 def main():
     parser = argparse.ArgumentParser(description="Push IF Hub registry changes.")
     parser.add_argument("game", help="Game name (for commit message)")
+    parser.add_argument("--message", default="",
+                        help="Commit message (default: 'Register <game> in IF Hub')")
     args = parser.parse_args()
 
     # Regenerate games.json + cards.json from ifhub.conf files.
@@ -34,7 +36,7 @@ def main():
         print("No hub registry changes to push.")
         return
 
-    git.commit(f"Register {args.game} in IF Hub", cwd=cwd)
+    git.commit(args.message or f"Register {args.game} in IF Hub", cwd=cwd)
     git.push(cwd=cwd)
 
 

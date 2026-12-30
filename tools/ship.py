@@ -5,7 +5,7 @@ IF Hub is receive-only: it does not build or test games. A game is built in its
 engine workspace (text-games/<engine>/tools/build.py) and then shipped here.
 
 Usage:
-    python tools/ship.py <game> [--local] [--refresh-pages] [--message "commit message"]
+    python tools/ship.py <game> [--local] [--refresh-pages] [--wait] [--message "commit message"]
     python tools/ship.py <game> --clean-wrappers [--local]
     python tools/ship.py <game> [<game> ...] --list   [--local]
     python tools/ship.py <game> [<game> ...] --unlist [--local]
@@ -47,7 +47,9 @@ game or several, rebuild the registry once and push the hub (unless --local). No
 rebuilt or republished. --list refuses a game that is not online. The changed ifhub.conf
 is committed in the game's repo; it is pushed only when that is the repo's one unpushed
 commit, so a visibility change never publishes other work.
---status prints every game folder and whether the hub lists it.
+--status prints every game folder and whether the hub lists it (tools/status.py says more).
+--wait, after a ship, waits for the game's and the hub's Pages deploys and checks the live
+addresses (tools/wait_live.py), so "shipped" means online and not only pushed.
 --clean-wrappers deletes source.html / walkthrough.html that an older hub generated into the
 folder (source.html is kept when the conf says sourceBrowser = yes), then continues shipping.
 """
@@ -213,7 +215,9 @@ def set_visibility(game_dirs: list[Path], value: str, local: bool) -> None:
     if local:
         output.skip("--local: hub registry rebuilt on disk only")
         return
-    if run([sys.executable, paths.TOOLS_DIR / "push_hub.py", ", ".join(d.name for d in game_dirs)]):
+    names = ", ".join(d.name for d in game_dirs)
+    if run([sys.executable, paths.TOOLS_DIR / "push_hub.py", names,
+            "--message", f"{'List' if value == 'yes' else 'Unlist'} {names} in IF Hub"]):
         print(output.red(f"=== {verb} failed at push hub ==="))
         sys.exit(1)
     for d in game_dirs:
@@ -253,6 +257,8 @@ def main() -> None:
                         help="Set hub = no: take the game(s) out of the hub; a published game still plays at its own address")
     parser.add_argument("--status", action="store_true",
                         help="Print which games the hub lists")
+    parser.add_argument("--wait", action="store_true",
+                        help="After shipping, wait for the Pages deploys and check the live addresses")
     parser.add_argument("--clean-wrappers", action="store_true",
                         help="Delete source.html / walkthrough.html left behind by the old hub-generated pages")
     args = parser.parse_args()
@@ -341,6 +347,11 @@ def main() -> None:
     if not listed:
         print("  Not listed: it plays at the address above and the hub does not show it.")
         print(f"  List it:  python tools/ship.py {name} --list")
+    if args.wait:
+        print(output.bold("6. wait for live"))
+        if run([sys.executable, paths.TOOLS_DIR / "wait_live.py", name, "--hub"]):
+            print(output.red("=== pushed, but not confirmed live ==="))
+            sys.exit(1)
 
 
 if __name__ == "__main__":

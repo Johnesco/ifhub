@@ -1,13 +1,19 @@
 # Hub tools
 
+Every routine hub task is one of these commands: none of them needs an assistant, and anything a dashboard or an assistant does should be one of them (#160).
+
 These scripts run on the receive side only. They never compile, run, or test a game; that happens in the engine workspaces (`C:/code/text-games/<engine>/tools/build.py`). The folder contract and the whole workflow are in `docs/publishing.md`.
 
 | Script | Purpose |
 |---|---|
-| `ship.py <game> [--local] [--refresh-pages] [--message "msg"]` | The intake. Verifies the folder contract, writes the landing page when missing, sets `hub = yes`, rebuilds the registry, publishes the game, pushes the hub. `--local` stops after registering; `--unlist` sets `hub = no` and pushes the registry; `--clean-wrappers` deletes old generated source.html / walkthrough.html |
+| `ship.py <game> [--local] [--refresh-pages] [--wait] [--message "msg"]` | The intake. Verifies the folder contract, writes the landing page when missing, publishes the game, rebuilds the registry, pushes the hub. It does not change whether the game is listed. `--local` stops after registering; `--wait` waits until the game and the hub are live; `--clean-wrappers` deletes old generated source.html / walkthrough.html |
+| `ship.py <game>... --list` / `--unlist` | Visibility only: sets `hub = yes` / `no` for one or several games, commits the conf in each game repo, rebuilds the registry once and pushes the hub. Nothing is republished. `ship.py --status` prints which games are listed |
+| `conf.py <game>... --set key=value` / `--add-tag` / `--remove-tag` / `--show` | Changes lines of a game's `ifhub.conf` (title, description, tags, ...), commits the conf in the game repo, rebuilds the registry and pushes the hub. `--local` pushes nothing. Does not set `hub` |
+| `status.py [<game>...] [--deployed] [--json]` | Read-only report on every game folder: engine, listed, branch, uncommitted files, unpushed commits; `--deployed` adds whether the remote has the local commit and whether the game answers on the live site |
+| `wait_live.py <game>... [--hub]` | Read-only: waits for the Pages deploy of the pushed commit and checks the live address. Exit code 1 when something is not live |
 | `build_games.py` | Regenerates `site/games.json` and `site/cards.json` from every `ifhub.conf` under the `workspaces.json` roots. Title, author, description, tags, and version fields all come from the conf. Idempotent; run by ship and push_hub |
 | `publish.py <game> ["message"]` | Commits and pushes a game folder to `Johnesco/<game>`. First run creates the repo, adds the Pages workflow, enables Pages |
-| `push_hub.py <game>` | Rebuilds the registry, commits and pushes `site/games.json`, `cards.json`, `hubs.json` |
+| `push_hub.py <game> [--message "msg"]` | Rebuilds the registry, commits and pushes `site/games.json`, `cards.json`, `hubs.json` |
 | `serve.py [--port 8892]` | Local preview: serves `site/` at `/ifhub/` and every game folder at `/<game>/` on one port, the GitHub Pages layout. The `hub-site` launch config runs it |
 | `check_links.py [--fix]` | Verifies every URL in the registry resolves to a file on disk; `--fix` drops broken optional URLs |
 | `build_landing.py --all` or `<base>` | Regenerates the landing page of a versioned group (zork1, dracula) from the group data in `games.json` and the primary folder's `landing.json` |

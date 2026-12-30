@@ -86,6 +86,15 @@ python tools/ship.py <game> --message "msg"   # commit message for the game repo
 python tools/ship.py <game>... --list         # list the game(s) in the hub (hub = yes); nothing is republished
 python tools/ship.py <game>... --unlist       # take the game(s) out of the hub (hub = no); nothing is republished
 python tools/ship.py --status                 # which games the hub lists
+python tools/ship.py <game> --wait            # ship, then wait until the game and the hub are live
+```
+
+Around shipping:
+
+```bash
+python tools/conf.py <game>... --set description="..."   # change ifhub.conf lines; also --add-tag, --remove-tag, --show
+python tools/status.py [--deployed] [--json]            # every game folder: listed, branch, uncommitted, unpushed, remote, live
+python tools/wait_live.py <game>... [--hub]             # wait for a Pages deploy and check the live address
 ```
 
 Steps, in order:
