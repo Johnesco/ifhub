@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lib import paths
 from lib.web import substitute_template
 
 
@@ -41,6 +42,7 @@ def main():
     substitute_template(template, index_out, {
         "__TITLE__": args.title, "__META__": args.meta, "__DESCRIPTION__": args.description,
         "__ID__": args.id or out_dir.name,
+        "__HUB__": paths.HUB_FROM_GAME,
     })
 
 

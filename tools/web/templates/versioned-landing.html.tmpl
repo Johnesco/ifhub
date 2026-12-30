@@ -158,13 +158,13 @@ footer a { color: #887755; border-bottom-color: #3a3020; }
 </head>
 <body>
 
-<nav class="breadcrumb"><a href="/ifhub/">IF Hub</a> &rsaquo; {{TITLE}}</nav>
+<nav class="breadcrumb"><a href="{{HUB}}">IF Hub</a> &rsaquo; {{TITLE}}</nav>
 
 <h1>{{TITLE}}</h1>
 <p class="subtitle">{{SUBTITLE}}</p>
 
 <a class="play-latest" href="{{PRIMARY_PLAY_URL}}">{{PRIMARY_CTA_LABEL}}</a>
-<a class="play-latest" href="/ifhub/app.html?game={{PRIMARY_ID}}">Play in IF Hub</a>
+<a class="play-latest" href="{{HUB}}app.html?game={{PRIMARY_ID}}">Play in IF Hub</a>
 
 {{INTRO_HTML}}
 
@@ -179,12 +179,12 @@ footer a { color: #887755; border-bottom-color: #3a3020; }
 {{OUTRO_HTML}}
 
 <footer>
-<p><a href="/ifhub/">&larr; Back to IF Hub</a></p>
+<p><a href="{{HUB}}">&larr; Back to IF Hub</a></p>
 </footer>
 
 <script>
 // Delegated handler for version-action GO buttons. Mirrors the IF Hub card:
-// fullscreen -> direct URL; otherwise -> /ifhub/app.html?game=<id>&view=<view>.
+// fullscreen -> direct URL; otherwise -> the hub's app.html?game=<id>&view=<view>.
 document.addEventListener('click', function(ev) {
   var btn = ev.target.closest('.version-action .va-go');
   if (!btn) return;
@@ -197,7 +197,7 @@ document.addEventListener('click', function(ev) {
            : action === 'walkthrough' ? 'walkthrough'
            : 'game';
   // Fullscreen opens the game's own play page; source and walkthrough are hub views.
-  window.location.href = (fullscreen && action === 'play') ? url : ('/ifhub/app.html?game=' + gid + '&view=' + view);
+  window.location.href = (fullscreen && action === 'play') ? url : ('{{HUB}}app.html?game=' + gid + '&view=' + view);
 });
 </script>
 
