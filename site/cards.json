@@ -25,7 +25,8 @@
     "engine": "inform7",
     "tags": [
       "classic",
-      "puzzle"
+      "puzzle",
+      "demo"
     ],
     "sourceUrl": "../babel/story.ni",
     "walkthroughUrl": "../babel/walkthrough.txt",
@@ -603,7 +604,8 @@
     "engine": "inform7",
     "tags": [
       "sound",
-      "horror"
+      "horror",
+      "demo"
     ],
     "sourceUrl": "../feverdream/story.ni",
     "walkthroughUrl": "../feverdream/walkthrough.txt",
@@ -619,7 +621,8 @@
         "tags": [
           "horror",
           "perceptual",
-          "chord"
+          "chord",
+          "demo"
         ],
         "description": "A perceptual horror. Three items alter your perception. The world stays the same. You do not.",
         "sourceUrl": "../fever-dream-sharpee/fever-dream-sharpee.story",
@@ -644,7 +647,8 @@
     "tags": [
       "guess-the-verb",
       "parser-lab",
-      "disambiguation"
+      "disambiguation",
+      "demo"
     ],
     "sourceUrl": "../guess-the-verb-inform7/story.ni",
     "walkthroughUrl": "../guess-the-verb-inform7/walkthrough.txt",
@@ -660,7 +664,8 @@
           "parser-lab",
           "disambiguation",
           "guess-the-verb",
-          "chord"
+          "chord",
+          "demo"
         ],
         "description": "A Sharpee game about reducing guess-the-verb frustration. Explore your grandmother's old house using natural language.",
         "sourceUrl": "../guess-the-verb-sharpee/guess-the-verb-sharpee.story",

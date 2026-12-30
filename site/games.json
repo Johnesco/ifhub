@@ -27,7 +27,8 @@
     "engine": "inform7",
     "tags": [
       "classic",
-      "puzzle"
+      "puzzle",
+      "demo"
     ]
   },
   {
@@ -533,7 +534,8 @@
     "tags": [
       "horror",
       "perceptual",
-      "chord"
+      "chord",
+      "demo"
     ],
     "versionOf": "feverdream"
   },
@@ -554,7 +556,8 @@
     "engine": "inform7",
     "tags": [
       "sound",
-      "horror"
+      "horror",
+      "demo"
     ],
     "versionPrimary": true,
     "groupKind": "editions"
@@ -574,7 +577,8 @@
     "tags": [
       "guess-the-verb",
       "parser-lab",
-      "disambiguation"
+      "disambiguation",
+      "demo"
     ],
     "versionPrimary": true,
     "groupKind": "editions"
@@ -596,7 +600,8 @@
       "parser-lab",
       "disambiguation",
       "guess-the-verb",
-      "chord"
+      "chord",
+      "demo"
     ],
     "versionOf": "guess-the-verb-inform7"
   },
