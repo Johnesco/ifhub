@@ -257,12 +257,19 @@ loadHubData('cards.json').then(function(data) {
     document.getElementById('empty').hidden = true;
     var c = m.card, x = memberOf(m, state.member);
     var playLabel = m.kind ? 'Play ' + x.label : 'Play';
+    // The chosen member's text and its Play button are written twice and shown once (#166):
+    // beside the list where there is room for two columns, and inside the list, under the
+    // member itself, where there is not. The stylesheet picks; nothing here measures the window.
+    var chosen = m.kind
+      ? '<div class="chosen-text">' + memberDetailHtml(m, x) + '</div>' +
+        '<div class="chosen-play">' + playHtml(x, playLabel) + '</div>' : '';
     var picker = m.kind
       ? '<div class="member-grid">' + m.members.map(function(y) {
           return '<button type="button" class="member" data-member="' + esc(y.id) + '" aria-pressed="' + (y.id === x.id) + '">' +
                    '<span class="t">' + esc(y.label) + '</span>' +
                    (blurb(y) ? '<span class="d">' + esc(blurb(y)) + '</span>' : '') +
-                 '</button>';
+                 '</button>' +
+                 (y.id === x.id ? '<div class="chosen inline">' + chosen + '</div>' : '');
         }).join('') + '</div>' : '';
     var links = (c.links || []).length
       ? '<p class="chips">' + c.links.map(function(l) {
@@ -274,12 +281,12 @@ loadHubData('cards.json').then(function(data) {
       ? '<p class="chips">' + c.tags.map(function(t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</p>' : '';
     // A group opens on its members, with the selected one's text and its Play button beside
     // them. That side stays in view while a long list scrolls, so Play is never far from the
-    // member just chosen (#166). A single game has no members to pick from: Play is in the
+    // member just chosen (#166). In a narrow window the list is one column of names and the
+    // chosen one opens in place. A single game has no members to pick from: Play is in the
     // header and the card goes straight to About.
     var colsHtml = m.kind
       ? '<div class="detail-cols"><div>' + section(GROUP_HEADINGS[m.kind], picker) + '</div>' +
-        '<div class="chosen"><div class="chosen-text">' + memberDetailHtml(m, x) + '</div>' +
-          '<div class="chosen-play">' + playHtml(x, playLabel) + '</div></div></div>'
+        '<div class="chosen side">' + chosen + '</div></div>'
       : '';
     // when the primary has no text of its own, the description is shown beside the members
     var skipLead = !!m.kind && !m.members.filter(function(y) { return y.primary; })[0].summary;
