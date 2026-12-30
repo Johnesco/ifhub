@@ -257,8 +257,8 @@ body.detail-open .notice { display: none; }
   .controls input[type="search"] { flex: 1 1 100%; width: auto; }
   .detail-cols { grid-template-columns: minmax(0, 1fr); }
   .detail-head .btn-play { flex: 1 1 auto; }
-  /* one column: the chosen member's text leads, and Play is fixed to the foot of the screen */
-  .chosen { position: static; order: -1; max-height: none; }
+  /* one column: the list, then the chosen member's text; Play is fixed to the foot of the screen */
+  .chosen { position: static; max-height: none; }
   .chosen-text { overflow: visible; }
   .chosen-play {
     position: fixed;
