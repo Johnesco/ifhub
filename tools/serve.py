@@ -35,6 +35,7 @@ BINARY = "application/octet-stream"
 
 class HubHandler(http.server.SimpleHTTPRequestHandler):
     roots: dict[str, Path] = {}
+    base: list[str] = []     # --base: folders the whole tree is served under (#154)
 
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -49,6 +50,10 @@ class HubHandler(http.server.SimpleHTTPRequestHandler):
         path = urllib.parse.urlsplit(path).path
         path = posixpath.normpath(urllib.parse.unquote(path))
         parts = [p for p in path.split("/") if p and p not in (".", "..")]
+        missing = str(self.roots["ifhub"] / "__no_such_site__" / "__missing__")
+        if parts[:len(self.base)] != self.base:
+            return missing
+        parts = parts[len(self.base):]
         if not parts:
             return str(self.roots["ifhub"])
         root = self.roots.get(parts[0])
@@ -63,7 +68,7 @@ class HubHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if urllib.parse.urlsplit(self.path).path in ("", "/"):
             self.send_response(302)
-            self.send_header("Location", "/ifhub/")
+            self.send_header("Location", "/" + "".join(p + "/" for p in self.base) + "ifhub/")
             self.end_headers()
             return
         super().do_GET()
@@ -84,15 +89,20 @@ def main() -> None:
     # caller that drops the flag would otherwise land on the wrong port.
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8892))
     parser.add_argument("--bind", default="127.0.0.1")
+    parser.add_argument("--base", default="",
+                        help="serve everything under this folder (e.g. /demo/site), to check "
+                             "that the hub does not depend on sitting at the domain root")
     args = parser.parse_args()
 
     roots: dict[str, Path] = {"ifhub": paths.SITE_DIR}
     roots.update(paths.discover_games())
     HubHandler.roots = roots
+    HubHandler.base = [p for p in args.base.split("/") if p]
+    prefix = "".join("/" + p for p in HubHandler.base)
 
     server = http.server.ThreadingHTTPServer((args.bind, args.port), HubHandler)
-    print(f"IF Hub local preview: http://{args.bind}:{args.port}/ifhub/   ({len(roots) - 1} game folders)")
-    print(f"  player:  http://{args.bind}:{args.port}/ifhub/app.html?game=<game>")
+    print(f"IF Hub local preview: http://{args.bind}:{args.port}{prefix}/ifhub/   ({len(roots) - 1} game folders)")
+    print(f"  player:  http://{args.bind}:{args.port}{prefix}/ifhub/app.html?game=<game>")
     print("  Ctrl-C to stop")
     try:
         server.serve_forever()

@@ -144,7 +144,7 @@ code {
     if (!themeId || themeId === 'classic') return;
     // Load themes.js from hub to get theme data
     var s = document.createElement('script');
-    s.src = '../../ifhub/themes.js';
+    s.src = '__HUB__themes.js';
     s.onload = function() {
       if (typeof initTheme === 'function') initTheme('library');
     };
@@ -155,15 +155,15 @@ code {
 </head>
 <body>
 
-<nav class="breadcrumb"><a href="../../ifhub/">IF Hub</a> &rsaquo; __TITLE__</nav>
+<nav class="breadcrumb"><a href="__HUB__">IF Hub</a> &rsaquo; __TITLE__</nav>
 
 <h1>__TITLE__</h1>
 
 <div class="btn-row">
-  <a class="btn-play-hub" href="../../ifhub/app.html?game=__ID__">Play in IF Hub</a>
+  <a class="btn-play-hub" href="__HUB__app.html?game=__ID__">Play in IF Hub</a>
   <a class="btn-secondary" href="play.html">Play Standalone</a>
-  <a class="btn-secondary" href="../../ifhub/app.html?game=__ID__&view=source">Source</a>
-  <a class="btn-secondary" href="../../ifhub/app.html?game=__ID__&view=walkthrough">Walkthrough</a>
+  <a class="btn-secondary" href="__HUB__app.html?game=__ID__&view=source">Source</a>
+  <a class="btn-secondary" href="__HUB__app.html?game=__ID__&view=walkthrough">Walkthrough</a>
 </div>
 
 <p>__DESCRIPTION__</p>

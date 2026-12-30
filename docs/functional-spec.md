@@ -84,17 +84,19 @@ A game repo publishes `play.html` (its own player), `index.html` (a landing page
 
 One entry per game, generated from its `ifhub.conf`. URL fields are emitted only when the file exists at build time.
 
+Every address in the registry is relative to the hub's folder (`../zork1/play.html`), never to the domain root, so the hub works from any address (#154). Where the game folders sit relative to the hub is one setting, `GAMES_FROM_HUB` in `tools/lib/paths.py`; today they sit beside it.
+
 | Field | Meaning |
 |---|---|
 | `id` | the game folder name, e.g. `zork1-v3` |
 | `title`, `author`, `description` | from the conf; `author` is the card subtitle |
 | `engine`, `tags` | used by collections and by the source highlighter |
-| `playUrl` | `/<game>/play.html`, always present |
+| `playUrl` | `../<game>/play.html`, always present |
 | `sourceUrl`, `sourceLabel`, `sourceBrowser` | the raw source file, or the game's own `source.html` when `sourceBrowser` is true (only when the conf says `sourceBrowser = yes`); the label shows in the pane toolbar |
-| `walkthroughUrl` | `/<game>/walkthrough.txt`, or `walkthrough-guide.txt` when only the guide exists; its folder is where the viewer reads from |
-| `testsUrl` | `/<game>/tests.html` when the file exists |
+| `walkthroughUrl` | `../<game>/walkthrough.txt`, or `walkthrough-guide.txt` when only the guide exists; its folder is where the viewer reads from |
+| `testsUrl` | `../<game>/tests.html` when the file exists |
 | `styleUrl` | the stylesheet named by `style =`, when the file exists; shown in the CSS pane |
-| `landingUrl` | `/<game>/` when the game has an `index.html` |
+| `landingUrl` | `../<game>/` when the game has an `index.html` |
 | `sound` | `blorb` for games with embedded audio |
 | `overlayLabel` | the name of the game's own CSS overlay (§5.2) |
 | `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | group data (§3.2) |
@@ -107,7 +109,7 @@ Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `
 What an expanded card shows (§2.1) is read from the game folders when the registry is built:
 
 - `startScreen`, on the card for its primary and on each member: the opening of that game's `walkthrough_output.txt`, up to the first command (at most 18 lines or 1,200 characters). Absent when the game ships no transcript.
-- From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`; a bare file name becomes a page in the game's folder), and for the card and each member its `summary` and `features` from the file's `versions` map.
+- From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`). Links in this text are written relative to the game's folder and rewritten for the hub; `hub:<page>` is a link into the hub, and for the card and each member its `summary` and `features` from the file's `versions` map.
 
 A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
 
@@ -177,7 +179,7 @@ Games with embedded blorb audio play it through their own Parchment copy. Once a
 ## 7. Hosting and local development
 
 - The hub deploys to GitHub Pages from `site/` through the Actions workflow on every push to `master` that touches `site/**`. Games deploy from their own repos.
-- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. Opening the files over `file://` does not work.
+- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. `--base <folder>` serves the whole tree under a folder, to check that nothing depends on the domain root. Opening the files over `file://` does not work.
 
 ## 8. Building and publishing
 

@@ -47,7 +47,8 @@ loadHubData('cards.json').then(function(data) {
       var el = document.createElement(tag);
       if (tag === 'A') {
         var href = node.getAttribute('href') || '';
-        if (/^(https?:\/\/|\/|#|[\w.-]+\.html)/i.test(href)) el.setAttribute('href', href);
+        // a full address, an anchor, or a path; never another scheme (javascript:, data:)
+        if (/^(https?:\/\/|#)/i.test(href) || !/^[a-z][a-z0-9+.-]*:/i.test(href)) el.setAttribute('href', href);
       }
       cleanInto(el, node);
       target.appendChild(el);

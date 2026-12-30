@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib import paths
 from lib.paths import SITE_DIR, TOOLS_DIR
 import build_games
 
@@ -70,9 +71,10 @@ def render_version_entries(primary_id: str,
             lis = "\n    ".join(f"<li>{f}</li>" for f in features)
             features_html = f'\n  <ul>\n    {lis}\n  </ul>'
 
-        play_url = game.get("playUrl", f"/{gid}/play.html")
-        source_url = game.get("sourceUrl", "")
-        walkthrough_url = game.get("walkthroughUrl", "")
+        # registry addresses are relative to the hub; this page sits in a game folder (#154)
+        play_url = paths.url_from_game(game.get("playUrl") or paths.game_url(gid, "play.html"))
+        source_url = paths.url_from_game(game.get("sourceUrl", ""))
+        walkthrough_url = paths.url_from_game(game.get("walkthroughUrl", ""))
 
         action_opts = ['<option value="play">Play Game</option>']
         if source_url:
@@ -175,8 +177,10 @@ def build_for_group(base: str,
     subtitle = landing.get("subtitle", "")
     meta = landing.get("meta", "")
     description = landing.get("description") or primary_game.get("title", "")
-    intro_html = landing.get("introHtml", "")
-    outro_html = landing.get("outroHtml", "")
+    # 'hub:<page>' in a game's text is a link into the hub (#154)
+    hub_link = lambda html: html.replace(f'href="{paths.HUB_SCHEME}', f'href="{paths.HUB_FROM_GAME}')
+    intro_html = hub_link(landing.get("introHtml", ""))
+    outro_html = hub_link(landing.get("outroHtml", ""))
     primary_cta_label = landing.get("primaryCtaLabel", "Play")
 
     rendered = (template
@@ -186,7 +190,8 @@ def build_for_group(base: str,
                 .replace("{{DESCRIPTION}}", description)
                 .replace("{{INTRO_HTML}}", intro_html)
                 .replace("{{OUTRO_HTML}}", outro_html)
-                .replace("{{PRIMARY_PLAY_URL}}", primary_game.get("playUrl", f"/{primary_id}/play.html"))
+                .replace("{{PRIMARY_PLAY_URL}}", "play.html")
+                .replace("{{HUB}}", paths.HUB_FROM_GAME)
                 .replace("{{PRIMARY_CTA_LABEL}}", primary_cta_label)
                 .replace("{{PRIMARY_ID}}", primary_id)
                 .replace("{{VERSION_NAV}}", render_version_nav(primary_id, members_ordered))

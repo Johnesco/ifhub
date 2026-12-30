@@ -28,9 +28,11 @@ Optional. Everything the hub says about a game beyond its `ifhub.conf` descripti
 | `introHtml` | the about text: the story of the game or the project, as HTML. A long one folds behind "Read the whole story" in the library |
 | `outroHtml` | more HTML shown after the about text |
 | `creditsHtml` | who made it and under what license. Without it the card shows the author and the engines |
-| `links` | a list of `{ "label": ..., "url": ... }` for the game's own companion pages (a map, a testing write-up). A bare file name is a page in the game's folder |
+| `links` | a list of `{ "label": ..., "url": ... }` for the game's own companion pages (a map, a testing write-up). See the note on links below |
 | `versions` | a map from game id to `{ "summary": ..., "features": [...] }`, for the game itself and for each member of its group |
 | `title`, `meta`, `subtitle`, `description`, `primaryCtaLabel` | used by the landing page only |
+
+Write every link in this file relative to the game's own folder: `map.html` for a page of the game, `../zork1-v0/source.html` for a sibling game. A game does not know where the hub is, so a link into the hub is written `hub:<page>`, for example `hub:app.html?game=zork1-v2`. Do not start a link with `/`: the site is not always at the root of its domain.
 
 The library keeps paragraphs, lists, emphasis, code and links from the HTML and drops everything else, so write plain markup. The start screen on a card is not written by hand: it is the opening of the game's `walkthrough_output.txt`.
 

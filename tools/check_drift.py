@@ -59,6 +59,7 @@ def landing_replacements(name: str, conf: dict) -> dict[str, str]:
         "__META__": conf.get("author", "An Interactive Fiction"),
         "__DESCRIPTION__": conf.get("description", "An interactive fiction game."),
         "__ID__": name,
+        "__HUB__": paths.HUB_FROM_GAME,
     }
 
 
