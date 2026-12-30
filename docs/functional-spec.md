@@ -40,7 +40,8 @@ Shared scripts: `themes.js` (themes, §5), `hub.js` (loading `games.json`/`cards
 - **Library**, Escape, or the browser's Back button closes the card and returns to the grid at the card that was open.
 - The address bar is always a link to what is shown: `?q=<text>`, `?engine=<key>`, `?demos=0`, and `#<id>` for the expanded card. `#<id>` may be a card's id or a member's: a member's id opens its card on that member. Opening a card adds a history entry; everything else uses `history.replaceState`.
 - Old collection links still work. `?hub=<id>` for an engine collection becomes the Engine filter (`?hub=ink` is rewritten to `?engine=ink`). For a tag collection it narrows the grid as before, the page title becomes "<collection> — IF Hub", and a line above the grid says "Showing the <collection> collection" with a link that shows all games. `hubs.json` (§3.3) is kept for these links; nothing on the page lists the collections.
-- A short "about" paragraph and a one-line credits row close the page.
+- A short "about" paragraph, a one-line credits row and a link home to iamnotastone.com close the page.
+- **Visits are counted on the showroom only** (`count.js`, #164). On iamnotastone.com the hub loads the gallery's GoatCounter and counts three things: the library (`<hub>/`), a card opened in it (`<hub>/#<card id>`), and a game opened in the player (`<hub>/app.html?game=<id>`, without the view, theme or bar settings; choosing another member in the player counts that member). On any other host, the local preview included, nothing is loaded and nothing is sent. Game files are never touched: nothing is injected into a game, and a game page inside the player's frame is not counted again.
 
 ### 2.2 Player (`app.html`)
 
