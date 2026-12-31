@@ -266,7 +266,8 @@ class Showroom:
         self.hub.mkdir(parents=True, exist_ok=True)
         present = self.games()
         manifest["games"] = {g: manifest["games"][g] for g in sorted(manifest["games"]) if g in present}
-        games, cards = build_games.build_registry(present, listed_only=False)
+        notes: list = []
+        games, cards = build_games.build_registry(present, listed_only=False, notes=notes)
         texts = {"games.json": build_games.registry_text(games),
                  "cards.json": build_games.registry_text(cards),
                  MANIFEST: build_games.registry_text(manifest),
@@ -277,6 +278,9 @@ class Showroom:
             if not target.is_file() or target.read_bytes() != data:
                 target.write_bytes(data)
         print(f"  registry: {len(games)} game(s), {len(cards)} card(s)")
+        for level, text in notes:
+            if level == "problem":
+                warn(text)
 
     # the gallery repo: checked before a real run, committed and pushed after it
 

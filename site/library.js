@@ -80,10 +80,11 @@ loadHubData('cards.json').then(function(data) {
     var primary = member(card, true);
     var rest = (card.versions || []).map(function(v) { return member(v, false); });
     var members = kind === 'steps' ? rest.concat([primary]) : [primary].concat(rest);
-    var step = 0;
+    var step = 0, STEP_LABEL = /^v\d+\s*[—–-]\s*/;
     members.forEach(function(m) {
       // "v03 — Scenery" reads "3. Scenery" in a numbered list of steps
-      if (kind === 'steps' && !m.primary) m.label = (++step) + '. ' + m.label.replace(/^v\d+\s*[—–-]\s*/, '');
+      // (the finished game keeps its name; a step that stands in for it is still a step)
+      if (kind === 'steps' && (!m.primary || STEP_LABEL.test(m.label))) m.label = (++step) + '. ' + m.label.replace(STEP_LABEL, '');
     });
     var engines = [];
     members.forEach(function(m) {

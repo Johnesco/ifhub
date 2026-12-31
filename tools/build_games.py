@@ -253,44 +253,7 @@ def infer_base(game_id: str) -> tuple[str, int] | None:
     return m.group("base"), int(m.group("num"))
 
 
-def build_groups(games_by_id: dict) -> tuple[dict[str, str], dict[str, dict]]:
-    """Compute version-group membership from games.json entries.
-
-    Returns:
-        member_to_base: dict mapping every group-member id -> base id
-        base_meta:      dict mapping base id -> {"primary_id": str,
-                                                 "primary_label": str}
-    """
-    primaries: dict[str, dict] = {}
-    explicit_members: list[tuple[str, str]] = []
-
-    for gid, entry in games_by_id.items():
-        if entry.get("versionPrimary"):
-            base = entry.get("versionOf") or gid
-            primaries[base] = {
-                "primary_id": gid,
-                "primary_label": entry.get("versionPrimaryLabel", "Current"),
-            }
-        if "versionOf" in entry:
-            explicit_members.append((gid, entry["versionOf"]))
-
-    member_to_base: dict[str, str] = {}
-    for gid, base in explicit_members:
-        member_to_base[gid] = base
-    for base, meta in primaries.items():
-        member_to_base[meta["primary_id"]] = base
-
-    for gid in games_by_id:
-        if gid in member_to_base:
-            continue
-        inferred = infer_base(gid)
-        if inferred is None:
-            continue
-        base, _ = inferred
-        if base in primaries:
-            member_to_base[gid] = base
-
-    return member_to_base, primaries
+PAREN_RE = re.compile(r"\(([^()]*)\)\s*$")
 
 
 def version_order(gid: str, entry: dict) -> int:
@@ -303,9 +266,13 @@ def version_order(gid: str, entry: dict) -> int:
 
 
 def version_label(gid: str, entry: dict, game_meta: dict) -> str:
+    """A member's name in its group: versionLabel, else what its title says in parentheses."""
     if entry.get("versionLabel"):
         return entry["versionLabel"]
     title = game_meta.get("title") or gid
+    paren = PAREN_RE.search(title)
+    if paren and paren.group(1).strip():
+        return paren.group(1).strip()
     inferred = infer_base(gid)
     if inferred:
         _, num = inferred
@@ -314,6 +281,181 @@ def version_label(gid: str, entry: dict, game_meta: dict) -> str:
             return title
         return f"{suffix} — {title}"
     return title
+
+
+def main_label(gid: str, entry: dict) -> str:
+    """The main game's name in its group."""
+    if entry.get("versionPrimaryLabel"):
+        return entry["versionPrimaryLabel"]
+    if entry.get("versionLabel") or PAREN_RE.search(entry.get("title", "")):
+        return version_label(gid, entry, entry)
+    return "Current"
+
+
+def resolve_groups(games_by_id: dict) -> dict[str, dict]:
+    """Every group among these games, resolved once (#169). Key -> group.
+
+    A game belongs to the group it names with `versionOf`. A game named by others, or
+    flagged `versionPrimary`, belongs to the group of its own id, and so does an id of
+    the form '<key>-vN' when the key is in use. A group exists when any member is
+    here: it does not need its main game.
+
+    A group:
+        key     what the members name
+        main    the main game's id (flagged, or the one whose id is the key); None when absent
+        lead    the member that opens first: the main game, or a stand-in when it is absent
+                (the newest version, the last step, the first edition)
+        rest    the other members, in the order of the kind
+        order   every member in reading order (steps: rest then lead; otherwise lead first)
+        kind    versions | steps | editions: the first `groupKind` stated, the main game's first
+        title   the lead's title without its parenthetical (its whole title when alone)
+        labels  id -> the member's name in the group
+    """
+    ids = sorted(games_by_id)
+    key_of: dict[str, str] = {}
+    for gid in ids:
+        entry = games_by_id[gid]
+        if entry.get("versionOf"):
+            key_of[gid] = entry["versionOf"]
+        elif entry.get("versionPrimary"):
+            key_of[gid] = gid
+    keys = set(key_of.values())
+    for gid in ids:
+        if gid in key_of:
+            continue
+        if gid in keys:
+            key_of[gid] = gid
+            continue
+        inferred = infer_base(gid)
+        if inferred and inferred[0] in keys:
+            key_of[gid] = inferred[0]
+
+    members: dict[str, list[str]] = {}
+    for gid in ids:
+        if gid in key_of:
+            members.setdefault(key_of[gid], []).append(gid)
+
+    groups: dict[str, dict] = {}
+    for key, group_ids in members.items():
+        flagged = [g for g in group_ids if games_by_id[g].get("versionPrimary")]
+        main = flagged[0] if flagged else (key if key in group_ids else None)
+        stated = [games_by_id[g]["groupKind"] for g in ([main] if main else []) + group_ids
+                  if games_by_id[g].get("groupKind")]
+        kind = stated[0] if stated else "versions"
+        labels = {g: main_label(g, games_by_id[g]) if g == main
+                  else version_label(g, games_by_id[g], games_by_id[g]) for g in group_ids}
+        rest = [g for g in group_ids if g != main]
+        rank = lambda g: version_order(g, games_by_id[g])
+        if kind == "editions":
+            rest.sort(key=lambda g: (rank(g), labels[g].lower()))
+        else:
+            # steps read first to last; versions newest first
+            rest.sort(key=rank, reverse=(kind != "steps"))
+        lead = main
+        if lead is None:
+            lead = rest.pop() if kind == "steps" else rest.pop(0)
+        title = games_by_id[lead].get("title", lead)
+        groups[key] = {
+            "key": key, "main": main, "lead": lead, "rest": rest, "kind": kind,
+            "order": rest + [lead] if kind == "steps" else [lead] + rest,
+            "title": group_title(title) if rest else title,
+            "labels": labels,
+            "flagged": flagged,
+        }
+    return groups
+
+
+def build_groups(games_by_id: dict) -> tuple[dict[str, str], dict[str, dict]]:
+    """Group membership as build_landing.py reads it: only groups whose main game is here.
+
+    Returns:
+        member_to_base: every group-member id -> group key
+        base_meta:      group key -> {"primary_id": str, "primary_label": str}
+    """
+    groups = resolve_groups(games_by_id)
+    member_to_base = {gid: key for key, grp in groups.items() for gid in grp["order"]}
+    primaries = {key: {"primary_id": grp["main"], "primary_label": grp["labels"][grp["main"]]}
+                 for key, grp in groups.items() if grp["main"]}
+    return member_to_base, primaries
+
+
+def _title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", group_title(title).lower())
+
+
+def group_notes(games_by_id: dict, groups: dict[str, dict] | None = None) -> list[tuple[str, str]]:
+    """What is wrong or odd about the grouping: [(level, text)], level 'problem' or 'note'.
+
+    A problem is something that would otherwise go wrong without a word: a card that
+    splits, a group with no main game. A note is worth a look and breaks nothing.
+    """
+    if groups is None:
+        groups = resolve_groups(games_by_id)
+    out: list[tuple[str, str]] = []
+    grouped: set[str] = set()
+    for key, grp in groups.items():
+        grouped.update(grp["order"])
+        if len(grp["flagged"]) > 1:
+            out.append(("problem", f"group '{key}': {', '.join(grp['flagged'])} all say "
+                                   f"versionPrimary = yes; {grp['main']} is used"))
+        if grp["main"] is None and not grp["rest"]:
+            out.append(("problem", f"{grp['lead']} names group '{key}', and no other game here "
+                                   f"belongs to it: a card of its own, without the group's text"))
+        elif grp["main"] is None:
+            out.append(("problem", f"group '{key}': its main game is not here; {grp['lead']} "
+                                   f"stands in, and the card has no long text"))
+        kinds = sorted({games_by_id[g]["groupKind"] for g in grp["order"]
+                        if games_by_id[g].get("groupKind")})
+        if len(kinds) > 1:
+            out.append(("problem", f"group '{key}': members disagree on groupKind "
+                                   f"({', '.join(kinds)}); {grp['kind']} is used"))
+        titles = sorted({group_title(games_by_id[g].get("title", g)) for g in grp["order"]})
+        if len({_title_key(t) for t in titles}) > 1:
+            out.append(("note", f"group '{key}': members carry different titles ("
+                                + ", ".join(f'"{t}"' for t in titles)
+                                + f'); the card reads "{grp["title"]}"'))
+
+    # one title on two cards: a group line is missing or misspelled
+    by_title: dict[str, list[str]] = {}
+    for key, grp in groups.items():
+        by_title.setdefault(_title_key(games_by_id[grp["lead"]].get("title", key)), []).append(
+            f"group '{key}'")
+    for gid in sorted(games_by_id):
+        if gid not in grouped:
+            by_title.setdefault(_title_key(games_by_id[gid].get("title", gid)), []).append(gid)
+    for names in by_title.values():
+        if len(names) > 1:
+            out.append(("problem", f"{' and '.join(names)} have the same title and are separate "
+                                   f"cards; if they belong together, give them one versionOf"))
+    return out
+
+
+def annotate_groups(games: list[dict], groups: dict[str, dict]) -> None:
+    """Write each group into its members' games.json entries, so the player reads the
+    grouping and does not work it out a second time (#169).
+
+        group       the group's key
+        groupTitle  the name the bar shows
+        groupKind   steps | editions (absent: versions)
+        groupLabel  this member's name in the menu
+        groupRank   its place in reading order
+        groupMain   true on the main game
+    """
+    games_by_id = {g["id"]: g for g in games}
+    for key, grp in groups.items():
+        if not grp["rest"]:
+            continue
+        for rank, gid in enumerate(grp["order"]):
+            entry = games_by_id[gid]
+            entry["group"] = key
+            entry["groupTitle"] = grp["title"]
+            entry.pop("groupKind", None)
+            if grp["kind"] != "versions":
+                entry["groupKind"] = grp["kind"]
+            entry["groupLabel"] = grp["labels"][gid]
+            entry["groupRank"] = rank
+            if gid == grp["main"]:
+                entry["groupMain"] = True
 
 
 # ── What an expanded card shows (#152) ─────────────────────────────────────
@@ -380,46 +522,31 @@ def add_card_detail(card: dict, game_id: str, dirs: dict[str, Path]) -> dict:
     return blurbs
 
 
-def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list[dict]:
-    """Collapse versioned game groups into landing-page cards (fully derived from games)."""
+def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None,
+                 groups: dict[str, dict] | None = None) -> list[dict]:
+    """Collapse game groups into library cards (fully derived from games)."""
     dirs = dirs or {}
     games_by_id = {g["id"]: g for g in games}
-
-    member_to_base, primaries = build_groups(games_by_id)
+    if groups is None:
+        groups = resolve_groups(games_by_id)
 
     out_cards: list[dict] = []
     handled_ids: set[str] = set()
 
-    for base, meta in primaries.items():
-        primary_id = meta["primary_id"]
-        if primary_id not in games_by_id:
-            print(f"  warn: primary '{primary_id}' not in games.json, skipping group")
-            continue
-
+    for key, grp in groups.items():
+        # the lead fills the main game's place on the card, whether or not it is the main game
+        primary_id = grp["lead"]
         primary_game = games_by_id[primary_id]
-        members = [gid for gid, b in member_to_base.items()
-                   if b == base and gid != primary_id]
-        kind = group_kind(primary_game)
-        if kind == "editions":
-            members_sorted = sorted(members, key=lambda g: (
-                version_order(g, games_by_id[g]),
-                version_label(g, games_by_id[g], games_by_id[g]).lower()))
-        else:
-            # steps read first to last; versions newest first
-            members_sorted = sorted(
-                members,
-                key=lambda g: version_order(g, games_by_id.get(g, {})),
-                reverse=(kind != "steps"),
-            )
+        members = members_sorted = grp["rest"]
+        kind = grp["kind"]
 
-        title = primary_game.get("title", primary_id)
         card: dict = {
             "id": primary_id,
-            "base": primary_id,
-            "title": group_title(title) if members else title,
+            "base": key,
+            "title": grp["title"],
             "meta": primary_game.get("author") or "An Interactive Fiction",
             "description": primary_game.get("description", ""),
-            "primaryLabel": meta["primary_label"],
+            "primaryLabel": grp["labels"][primary_id],
         }
         if kind != "versions":
             card["groupKind"] = kind
@@ -446,7 +573,7 @@ def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list
             mgame = games_by_id.get(mid, {})
             v = {
                 "id": mid,
-                "label": version_label(mid, mgame, mgame),
+                "label": grp["labels"][mid],
                 "playUrl": mgame.get("playUrl", paths.game_url(mid, "play.html")),
                 # an edition keeps its own page; a version or step is a section of the group's
                 "landingUrl": (mgame.get("landingUrl") or group_landing) if kind == "editions"
@@ -481,11 +608,6 @@ def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list
         gid = game["id"]
         if gid in handled_ids:
             continue
-        if gid in member_to_base:
-            # a member whose group has no primary here: its own card, not no card (#163)
-            print(f"  warn: {gid} belongs to '{member_to_base[gid]}', which has no primary "
-                  f"here; listed on its own")
-
         card = {
             "id": gid,
             "base": gid,
@@ -524,8 +646,12 @@ def _write_json(path: Path, data) -> None:
                     encoding="utf-8")
 
 
-def build_registry(dirs: dict[str, Path], listed_only: bool = True) -> tuple[list[dict], list[dict]]:
-    """(games, cards) for a set of game folders, under the layout in lib/paths.py."""
+def build_registry(dirs: dict[str, Path], listed_only: bool = True,
+                   notes: list | None = None) -> tuple[list[dict], list[dict]]:
+    """(games, cards) for a set of game folders, under the layout in lib/paths.py.
+
+    `notes`, when given, receives what group_notes() says about these games.
+    """
     all_entries: list[dict] = []
     for deploy_dir in dirs.values():
         try:
@@ -533,7 +659,13 @@ def build_registry(dirs: dict[str, Path], listed_only: bool = True) -> tuple[lis
         except (OSError, configparser.Error) as e:
             print(f"  warn: could not parse {deploy_dir}/ifhub.conf: {e}")
     all_entries.sort(key=lambda e: e["id"])
-    return all_entries, _build_cards(all_entries, dirs)
+    by_id = {e["id"]: e for e in all_entries}
+    groups = resolve_groups(by_id)
+    if notes is not None:
+        notes.extend(group_notes(by_id, groups))
+    cards = _build_cards(all_entries, dirs, groups)
+    annotate_groups(all_entries, groups)
+    return all_entries, cards
 
 
 def registry_text(data) -> str:
@@ -545,7 +677,8 @@ def main() -> None:
     cards_path = SITE_DIR / "cards.json"
 
     dirs = discover_game_dirs()
-    all_entries, cards = build_registry(dirs)
+    notes: list = []
+    all_entries, cards = build_registry(dirs, notes=notes)
 
     _write_json(games_path, all_entries)
     print(f"  games.json: wrote {len(all_entries)} entries "
@@ -553,6 +686,9 @@ def main() -> None:
 
     _write_json(cards_path, cards)
     print(f"  cards.json: wrote {len(cards)} cards")
+
+    for level, text in notes:
+        print(f"  {'warn' if level == 'problem' else 'note'}: {text}")
 
 
 if __name__ == "__main__":

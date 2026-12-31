@@ -63,65 +63,41 @@ document.addEventListener('DOMContentLoaded', function() {
 /* ==================================================================
    GROUP MENU — the other versions, steps or engine editions of this game
    ================================================================== */
-// A group is the primary (no versionOf) plus every entry whose versionOf names it. The
-// primary's groupKind says what the members are (#145), and so how they are ordered:
-//   versions (default)  primary, then newest first
-//   steps               first step first, the primary (the finished game) last
-//   editions            primary, then the other engines by label
-// The same orders build_games.py gives a card's versions.
+// build_games.py resolves every group and writes it into games.json (#169): `group` (the
+// key the members share), `groupRank` (reading order), `groupLabel`, `groupTitle`,
+// `groupKind` and `groupMain`. Nothing about a group is worked out here, so the library's
+// card and this menu cannot disagree, and a group does not need its main game.
+//   versions (default)  main game, then newest first
+//   steps               first step first, the main game (the finished game) last
+//   editions            main game, then the other engines by label
 function versionGroup(g) {
-  var base = g.versionOf || g.id;
-  var rest = games.filter(function(x) { return x.versionOf === base; });
-  if (!rest.length || !gameMap[base]) return [g];
-  var kind = groupKind(g);
-  if (kind === 'steps') {
-    rest.sort(function(a, b) { return versionRank(a) - versionRank(b); });
-    return rest.concat([gameMap[base]]);
-  }
-  if (kind === 'editions') {
-    rest.sort(function(a, b) {
-      return (versionRank(a) - versionRank(b)) ||
-             versionMenuLabel(a).toLowerCase().localeCompare(versionMenuLabel(b).toLowerCase());
-    });
-  } else {
-    rest.sort(function(a, b) { return versionRank(b) - versionRank(a); });
-  }
-  return [gameMap[base]].concat(rest);
+  if (!g.group) return [g];
+  return games.filter(function(x) { return x.group === g.group; })
+              .sort(function(a, b) { return a.groupRank - b.groupRank; });
 }
 
 function groupKind(g) {
-  var primary = gameMap[g.versionOf || g.id];
-  return (primary && primary.groupKind) || 'versions';
+  return g.groupKind || 'versions';
 }
 
 var GROUP_MENU_NAMES = { versions: 'Version', steps: 'Step', editions: 'Engine' };
 
-// In a steps group, the step after this one. The primary is the finished game and the
+// In a steps group, the step after this one. The main game is the finished game and the
 // last step is that game under another name, so neither has a next.
 function nextStep(g, group) {
-  if (groupKind(g) !== 'steps' || !g.versionOf) return null;
+  if (groupKind(g) !== 'steps' || g.groupMain) return null;
   var next = group[group.indexOf(g) + 1];
-  return next && next.versionOf ? next : null;
-}
-
-// versionOrder when the conf gives one, else the number in the id's -vN suffix: the same
-// rule build_games.py uses to order a card's versions.
-function versionRank(x) {
-  if (x.versionOrder !== undefined) return x.versionOrder;
-  var m = /-v(\d+)/.exec(x.id);
-  return m ? parseInt(m[1], 10) : 0;
+  return next && !next.groupMain ? next : null;
 }
 
 function versionMenuLabel(x) {
-  if (!x.versionOf) return x.versionPrimaryLabel || x.versionLabel || 'Current';
-  return x.versionLabel || x.title;
+  return x.groupLabel || x.title;
 }
 
 // The bar names the game, not the version: "Zork I (Current)" reads as "Zork I" beside
 // a menu that already says Current.
 function barTitle(g, group) {
-  if (group.length < 2) return g.title;
-  return gameMap[g.versionOf || g.id].title.replace(/\s*\([^)]*\)\s*$/, '');
+  return group.length < 2 ? g.title : g.groupTitle;
 }
 
 function buildVersionMenu(g) {
