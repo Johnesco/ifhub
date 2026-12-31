@@ -47,7 +47,11 @@ def parse_conf(path: Path) -> dict:
     Section headers are not supported. Anything after the first `[section]`
     line is ignored with a warning.
     """
-    text = path.read_text(encoding="utf-8")
+    return parse_conf_text(path.read_text(encoding="utf-8"), str(path))
+
+
+def parse_conf_text(text: str, path: str = "ifhub.conf") -> dict:
+    """parse_conf for text already in hand (a committed copy, not a file on disk)."""
     body_lines: list[str] = []
     for line in text.splitlines():
         stripped = line.strip()
@@ -220,14 +224,15 @@ def build_entry(game_id: str, conf: dict, deploy_dir: Path,
     return entry
 
 
-def build_entries_for_dir(deploy_dir: Path) -> list[dict]:
+def build_entries_for_dir(deploy_dir: Path, listed_only: bool = True) -> list[dict]:
     """Return the games.json entry contributed by one deploy dir (0 or 1).
 
     A game must set `hub = yes` in its ifhub.conf to be listed; that flag is
-    the only 'which games appear in the hub' signal.
+    the only 'which games appear in the hub' signal. The showroom passes
+    listed_only=False: there a game is listed because its folder is there (#163).
     """
     conf = parse_conf(deploy_dir / "ifhub.conf")
-    if not as_bool(conf.get("hub")):
+    if listed_only and not as_bool(conf.get("hub")):
         return []
     # The id comes from the deploy dir name. (The conf's optional `name`
     # field is cosmetic, left for human reference.)
@@ -474,8 +479,12 @@ def _build_cards(games: list[dict], dirs: dict[str, Path] | None = None) -> list
 
     for game in games:
         gid = game["id"]
-        if gid in handled_ids or gid in member_to_base:
+        if gid in handled_ids:
             continue
+        if gid in member_to_base:
+            # a member whose group has no primary here: its own card, not no card (#163)
+            print(f"  warn: {gid} belongs to '{member_to_base[gid]}', which has no primary "
+                  f"here; listed on its own")
 
         card = {
             "id": gid,
@@ -515,25 +524,33 @@ def _write_json(path: Path, data) -> None:
                     encoding="utf-8")
 
 
+def build_registry(dirs: dict[str, Path], listed_only: bool = True) -> tuple[list[dict], list[dict]]:
+    """(games, cards) for a set of game folders, under the layout in lib/paths.py."""
+    all_entries: list[dict] = []
+    for deploy_dir in dirs.values():
+        try:
+            all_entries.extend(build_entries_for_dir(deploy_dir, listed_only))
+        except (OSError, configparser.Error) as e:
+            print(f"  warn: could not parse {deploy_dir}/ifhub.conf: {e}")
+    all_entries.sort(key=lambda e: e["id"])
+    return all_entries, _build_cards(all_entries, dirs)
+
+
+def registry_text(data) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
 def main() -> None:
     games_path = SITE_DIR / "games.json"
     cards_path = SITE_DIR / "cards.json"
 
     dirs = discover_game_dirs()
-    all_entries: list[dict] = []
-    for deploy_dir in dirs.values():
-        try:
-            all_entries.extend(build_entries_for_dir(deploy_dir))
-        except (OSError, configparser.Error) as e:
-            print(f"  warn: could not parse {deploy_dir}/ifhub.conf: {e}")
-
-    all_entries.sort(key=lambda e: e["id"])
+    all_entries, cards = build_registry(dirs)
 
     _write_json(games_path, all_entries)
     print(f"  games.json: wrote {len(all_entries)} entries "
           f"from {len(dirs)} deploy dir(s)")
 
-    cards = _build_cards(all_entries, dirs)
     _write_json(cards_path, cards)
     print(f"  cards.json: wrote {len(cards)} cards")
 
