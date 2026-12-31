@@ -25,5 +25,10 @@
       "root": "../text-games/sharpee",
       "deploy": "in-place"
     }
-  ]
+  ],
+  "showroom": {
+    "repo": "../iamnotastone.github.io",
+    "folder": "ifhub",
+    "address": "https://iamnotastone.com/ifhub/"
+  }
 }

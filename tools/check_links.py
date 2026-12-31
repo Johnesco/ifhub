@@ -19,6 +19,7 @@ Usage:
     python tools/check_links.py
     python tools/check_links.py --deployed
     python tools/check_links.py --fix
+    python tools/check_links.py --showroom [--deployed]   the showroom's registry (#163)
 """
 
 import argparse
@@ -32,6 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import paths
 from lib.paths import SITE_DIR, HUB_ROOT, GH_ORG
 import build_games
+
+
+LIVE_HUB = ""     # --showroom sets this to the showroom's address
 
 
 FIELDS = ("playUrl", "landingUrl", "sourceUrl", "walkthroughUrl", "testsUrl", "styleUrl")
@@ -94,7 +98,7 @@ def resolve_deployed(url: str, _seg_idx: dict[str, list[Path]] | None = None):
     if not paths.url_game_path(url):
         return None, []
     # registry addresses are relative to the hub's folder (#154)
-    target = urllib.parse.urljoin(f"https://{GH_ORG.lower()}.github.io/ifhub/", url)
+    target = urllib.parse.urljoin(LIVE_HUB or f"https://{GH_ORG.lower()}.github.io/ifhub/", url)
     req = urllib.request.Request(target, method="HEAD")
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -151,7 +155,17 @@ def main() -> None:
                         help="Check the live site over HTTP instead of the working copy "
                              "(slower; one request per URL). Catches a registry that is "
                              "ahead of what is actually published.")
+    parser.add_argument("--showroom", action="store_true",
+                        help="Check the showroom's registry instead of the workshop's: its "
+                             "copies on disk, or with --deployed its live address (#163).")
+    parser.add_argument("--tree", default="",
+                        help="With --showroom: a trial tree written by showroom.py --tree, "
+                             "in place of the gallery repo.")
     args = parser.parse_args()
+
+    if args.showroom and args.fix:
+        print("ERROR: the showroom's registry is rebuilt by showroom.py; it is not edited.", file=sys.stderr)
+        sys.exit(2)
 
     if args.deployed and args.fix:
         print("ERROR: --fix works on the on-disk check only. A network blip is not a "
@@ -160,12 +174,30 @@ def main() -> None:
 
     resolve = resolve_deployed if args.deployed else resolve_local
 
-    games_path = SITE_DIR / "games.json"
-    cards_path = SITE_DIR / "cards.json"
+    site_dir = SITE_DIR
+    if args.showroom:
+        global LIVE_HUB
+        room = paths.showroom_config()
+        if args.tree:
+            room["repo"] = Path(args.tree).resolve()
+        if room["repo"] is None:
+            print("ERROR: workspaces.json has no showroom.repo.", file=sys.stderr)
+            sys.exit(2)
+        site_dir = room["repo"] / room["folder"]
+        LIVE_HUB = room["address"]
+        paths.use_layout("./", "../")
+        print(f"Showroom: {LIVE_HUB if args.deployed else site_dir}")
+
+    games_path = site_dir / "games.json"
+    cards_path = site_dir / "cards.json"
+    if not games_path.is_file():
+        print(f"ERROR: no games.json in {site_dir}. Nothing has been snapshotted there yet.", file=sys.stderr)
+        sys.exit(2)
     games = json.loads(games_path.read_text(encoding="utf-8"))
     cards = json.loads(cards_path.read_text(encoding="utf-8"))
 
-    seg_idx = build_segment_index()
+    seg_idx = ({name: [path] for name, path in paths.scan_root(site_dir).items()}
+               if args.showroom else build_segment_index())
 
     broken_games = scan(games, seg_idx, "games.json", resolve)
     broken_cards = scan(cards, seg_idx, "cards.json", resolve)
