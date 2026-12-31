@@ -179,7 +179,8 @@ Games with embedded blorb audio play it through their own Parchment copy. Once a
 ## 7. Hosting and local development
 
 - The hub deploys to GitHub Pages from `site/` through the Actions workflow on every push to `master` that touches `site/**`. Games deploy from their own repos.
-- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. `--base <folder>` serves the whole tree under a folder, to check that nothing depends on the domain root. Opening the files over `file://` does not work.
+- There is a second copy of the hub, the showroom, at `iamnotastone.com/ifhub/` (#163). It is the same pages with its own `games.json` and `cards.json`, and its games sit inside the hub's folder (`ifhub/<game>/`) instead of beside it, so its registry addresses begin `./`. It changes only when `tools/showroom.py` copies something into it: a game's committed web files, or the hub's pages. There a game's own address, `ifhub/<game>/`, opens the game in the player. See `docs/publishing.md`, section 4.
+- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. `--base <folder>` serves the whole tree under a folder, to check that nothing depends on the domain root; `--tree <folder>` serves a showroom tree. Opening the files over `file://` does not work.
 
 ## 8. Building and publishing
 
