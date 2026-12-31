@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Walkthrough — IF Hub</title>
+<title>Guide — IF Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The one search, shared with the source pane (#114). Everything else on this
      page is deliberately self-contained. -->
@@ -450,7 +450,7 @@ html, body {
 <div class="container">
   <div class="sidebar">
     <div class="sidebar-header">
-      <h1 id="wt-title">Walkthrough</h1>
+      <h1 id="wt-title">Guide</h1>
     </div>
     <div class="nav" id="nav"></div>
   </div>
@@ -478,7 +478,7 @@ html, body {
       <button class="speed-btn" data-speed="4">4x</button>
     </div>
     <div class="content-wrap" id="content-wrap">
-      <div class="loading"><em>Loading walkthrough...</em></div>
+      <div class="loading"><em>Loading guide...</em></div>
     </div>
   </div>
 </div>
@@ -645,7 +645,7 @@ function renderResponseLine(line, lineIndex, allLines) {
 /* ---- Render Commands mode ---- */
 function renderCommands(guideData, rawText) {
   var html = '';
-  html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This walkthrough reveals all puzzle solutions and the complete path to victory.</div>';
+  html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This guide reveals all puzzle solutions and the complete path to victory.</div>';
 
   if (guideData) {
     for (var s = 0; s < guideData.sections.length; s++) {
@@ -1131,14 +1131,14 @@ async function init() {
     var entry = null;
     for (var gi = 0; gi < games.length; gi++) { if (games[gi].id === GAME_ID) { entry = games[gi]; break; } }
     if (!entry || !entry.walkthroughUrl) {
-      wrap.innerHTML = '<div class="error-msg">No walkthrough for this game.</div>';
+      wrap.innerHTML = '<div class="error-msg">No guide for this game.</div>';
       return;
     }
     var base = entry.walkthroughUrl.replace(/[^\/]*$/, '');
     GUIDE_URL = base + 'walkthrough-guide.txt';
     RAW_URL = base + 'walkthrough.txt';
     TRANSCRIPT_URL = base + 'walkthrough_output.txt';
-    document.title = 'Walkthrough \u2014 ' + entry.title;
+    document.title = 'Guide \u2014 ' + entry.title;
     document.getElementById('dl-commands').href = RAW_URL;
     document.getElementById('dl-guide').href = GUIDE_URL;
     var results = await Promise.all([
@@ -1158,7 +1158,7 @@ async function init() {
     if (rawData || guideData) {
       showCommands();
     } else {
-      wrap.innerHTML = '<div class="error-msg">Failed to load walkthrough files.</div>';
+      wrap.innerHTML = '<div class="error-msg">Failed to load the guide files.</div>';
       return;
     }
 
@@ -1179,7 +1179,7 @@ async function init() {
       document.getElementById('btn-replay').style.cursor = 'default';
     }
   } catch (e) {
-    wrap.innerHTML = '<div class="error-msg">Failed to load walkthrough. ' + esc(e.message) + '</div>';
+    wrap.innerHTML = '<div class="error-msg">Failed to load the guide. ' + esc(e.message) + '</div>';
     return;
   }
 

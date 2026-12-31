@@ -51,15 +51,15 @@ The address bar is always a shareable link to what is on screen: every version, 
 
 The player holds one game. There is no collection or game selector: another game is chosen in the library, which the Library link returns to.
 
-Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
+Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Guide (the walkthrough viewer), Tests and CSS; **Look**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
 
 Look is a popover holding the Style dropdown (§5.2) and the CRT scanlines checkbox (§5.4). Volume is not in the bar: a game with sound carries its own control (§6). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
 
 Hide bar removes the bar so the game has the whole window, and leaves a small Show bar tab at the top right. The state is `?bar=0`, so a link or a reload keeps it. It replaces the old Full Page link to the game's bare `play.html`.
 
-Panels: the game opens alone. Source, Walkthrough, Tests and CSS are mutually exclusive and open beside it; clicking the open one closes it. A button appears only when the game has that file: Walkthrough needs `walkthroughUrl`, Tests `testsUrl`, CSS `styleUrl`. While a panel is open a Game button appears before them; turning it off gives the panel the full width, which is what a `?view=source` link opens. The combination is written to `?view=`. A link to a panel the game lacks opens Source.
+Panels: the game opens alone. Source, Walkthrough, Tests and CSS are mutually exclusive and open beside it; clicking the open one closes it. A button appears only when the game has that file: Guide needs `walkthroughUrl`, Tests `testsUrl`, CSS `styleUrl`. While a panel is open a Game button appears before them; turning it off gives the panel the full width, which is what a `?view=source` link opens. The combination is written to `?view=`. A link to a panel the game lacks opens Source.
 
-Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look popover spans its width.
+Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Guide, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look popover spans its width.
 
 Panes:
 
@@ -77,7 +77,7 @@ Looks `?game=<id>` up in `games.json`, takes the game folder from `walkthroughUr
 
 ### 2.4 Per-game pages (served in place)
 
-A game repo publishes `play.html` (its own player), `index.html` (a landing page the hub writes once, linking Play plus the hub's Source and Walkthrough views; it is the game's front door on its own site, for visitors who arrive there directly, and the library does not link to it), its raw source file, its walkthrough text files, and optionally the stylesheet named by `style =`. Player pages include `theme-listener.js` so hub themes apply (§5.3). The full contract is in `docs/publishing.md`.
+A game repo publishes `play.html` (its own player), `index.html` (a landing page the hub writes once, linking Play plus the hub's Source and Guide views; it is the game's front door on its own site, for visitors who arrive there directly, and the library does not link to it), its raw source file, its walkthrough text files, and optionally the stylesheet named by `style =`. Player pages include `theme-listener.js` so hub themes apply (§5.3). The full contract is in `docs/publishing.md`.
 
 ## 3. Data
 
