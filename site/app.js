@@ -47,9 +47,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var params = new URLSearchParams(window.location.search);
     setBarHidden(params.get('bar') === '0');
-    urlTheme = params.get('theme') || '';
     var initGame = params.get('game') || (games.length ? games[0].id : '');
     if (!gameMap[initGame] && games.length) initGame = games[0].id;
+    // A link's ?theme= is for the game it names. On a game with its own look it overrides
+    // that game alone; on a plain game it is the theme carried from game to game.
+    if (hasOwnLook(gameMap[initGame])) linkTheme = { game: initGame, theme: params.get('theme') || '' };
+    else urlTheme = params.get('theme') || '';
     if (initGame) switchGame(initGame);
     var savedView = params.get('view');
     applyView(savedView || 'game');
@@ -237,21 +240,41 @@ function bindUI() {
 /* ==================================================================
    URL SYNC — the address bar is always a shareable link to what is on screen
    ================================================================== */
-// The platform theme the URL carries. An overlay game shows its own overlay
-// instead, but the theme is kept so switching to a non-overlay game applies it.
+// The platform theme carried from one plain game to the next.
 var urlTheme = '';
+// A link's ?theme= for a game with its own look: { game, theme }, used once for that game.
+var linkTheme = null;
+
+/* A game with its own look opens in it, whatever the hub's theme is (#170). `style =` in
+   its ifhub.conf is the signal (the registry's styleUrl); overlayLabel only names the menu
+   entry, and still counts alone for a game that predates `style =`. */
+function hasOwnLook(g) {
+  return !!(g && (g.styleUrl || g.overlayLabel));
+}
+
+/* A theme chosen for one such game is that game's alone: it is kept under its own key and
+   never becomes the hub's theme. */
+function gameThemePref(gameId) {
+  try { return localStorage.getItem('ifhub-theme-game:' + gameId); }
+  catch (e) { return null; }
+}
+function setGameThemePref(gameId, val) {
+  try {
+    if (val) localStorage.setItem('ifhub-theme-game:' + gameId, val);
+    else localStorage.removeItem('ifhub-theme-game:' + gameId);
+  } catch (e) { /* localStorage unavailable */ }
+}
 
 function shareableTheme() {
   var sel = document.getElementById('style-select');
   var val = sel ? sel.value : '';
   if (!val) return '';
-  if (val === 'overlay') return urlTheme;
-  urlTheme = val;   // remember it for the next overlay game, wherever it came from
-  /* Classic is the hub default and stays out of the URL — but on a game whose default is
-     its own overlay, choosing classic is an explicit override, so the link has to say so. */
   var g = currentGame ? gameMap[currentGame] : null;
-  if (val === 'classic' && !(g && g.overlayLabel)) return '';
-  return val;
+  // its own look is the default and says nothing; anything else is an override the link carries
+  if (hasOwnLook(g)) return val === 'overlay' ? '' : val;
+  urlTheme = val;
+  // Classic is the hub default and stays out of the URL
+  return val === 'classic' ? '' : val;
 }
 
 // Rewrite ?game, ?view, ?theme, ?hub, ?crt and ?bar from the current state. Defaults
@@ -1181,14 +1204,32 @@ function sendGameMessage(msg) {
 /* ==================================================================
    STYLE DROPDOWN (overlay-aware theme selector)
    ================================================================== */
-function getStylePref() {
-  var params = new URLSearchParams(window.location.search);
-  return params.get('theme') || null;
+// What this game opens in, or null for its default. A game with its own look: the link
+// that named it, else what was chosen for it before. A plain game: the theme carried
+// along, else the hub's.
+function getStylePref(gameId) {
+  if (hasOwnLook(gameMap[gameId])) {
+    var linked = linkTheme && linkTheme.game === gameId ? linkTheme.theme : '';
+    return linked || gameThemePref(gameId) || null;
+  }
+  return urlTheme || storedThemeId();
 }
 
 function setStylePref(gameId, val) {
-  urlTheme = (val && val !== 'classic' && val !== 'overlay') ? val : '';
+  if (hasOwnLook(gameMap[gameId])) {
+    linkTheme = null;
+    setGameThemePref(gameId, val === 'overlay' ? '' : val);
+  } else {
+    urlTheme = (val && val !== 'classic') ? val : '';
+    setThemeId(val);
+  }
   syncUrl();
+}
+
+// The bar and panels around a game showing its own look keep the hub's theme.
+function chromeTheme(gameId, val) {
+  if ((val === 'overlay' || val === NATIVE_ID) && hasOwnLook(gameMap[gameId])) return getTheme(getThemeId());
+  return getTheme(val);
 }
 
 function buildStyleDropdown(gameId) {
@@ -1202,13 +1243,13 @@ function buildStyleDropdown(gameId) {
   select.style.cssText = THEME_SELECT_STYLE;
 
   var g = gameId ? gameMap[gameId] : null;
-  var hasOverlay = g && g.overlayLabel;
+  var hasOverlay = hasOwnLook(g);
 
-  // If game has an overlay, add it as first option
+  // A game with its own look lists it first
   if (hasOverlay) {
     var overlayOpt = document.createElement('option');
     overlayOpt.value = 'overlay';
-    overlayOpt.textContent = g.overlayLabel;
+    overlayOpt.textContent = g.overlayLabel || "Game's own look";
     select.appendChild(overlayOpt);
 
     // Separator
@@ -1221,14 +1262,12 @@ function buildStyleDropdown(gameId) {
   // Platform themes, then Native
   populateThemeOptions(select, true);
 
-  /* An overlay is the default for a game that has one, but only the default: an explicit
-     choice wins and keeps winning. This used to force 'overlay' on every rebuild, so a
-     theme picked here was silently dropped the moment you switched away and back — while
-     localStorage and the URL both still held it (#120). */
-  var chosen = getStylePref() || storedThemeId();
-  select.value = chosen || '';
-  /* Empty means either no choice yet, or one this game cannot offer — 'overlay' stored
-     from another game, say. Either way fall back to what this game defaults to. */
+  /* A game's own look is its default, and the hub's theme does not override it (#170).
+     A theme chosen for the game does, and keeps doing so: it used to be dropped the
+     moment you switched away and back (#120). */
+  select.value = (gameId && getStylePref(gameId)) || (hasOverlay ? '' : storedThemeId()) || '';
+  /* Empty means either no choice yet, or one this game cannot offer. Either way fall
+     back to what this game defaults to. */
   if (!select.value) select.value = hasOverlay ? 'overlay' : 'classic';
 
   select.addEventListener('change', function() {
@@ -1236,13 +1275,12 @@ function buildStyleDropdown(gameId) {
     if (gameId) setStylePref(gameId, val);
 
     var gEntry = gameId ? gameMap[gameId] : null;
-    var hasOverlay = gEntry && gEntry.overlayLabel;
+    var hasOverlay = hasOwnLook(gEntry);
 
     if (val === 'overlay' || val === NATIVE_ID) {
       // Native = the author's own look; overlay = the game's own overlay. Hub chrome
-      // still needs colors either way, and falls back to classic.
-      applyChrome(getTheme(val));
-      setThemeId(val);
+      // still needs colors either way: the hub's theme, or classic under Native.
+      applyChrome(chromeTheme(gameId, val));
       if (hasOverlay) {
         sendGameMessage({ type: 'ifhub:restoreOverlay' });
       } else {
@@ -1253,7 +1291,6 @@ function buildStyleDropdown(gameId) {
     } else {
       // Apply platform theme to chrome and game
       var theme = getTheme(val);
-      setThemeId(val);
       applyChrome(theme);
       if (hasOverlay) {
         sendGameMessage({
@@ -1277,11 +1314,11 @@ function buildStyleDropdown(gameId) {
 
 function applyCurrentStyle(gameId, val) {
   var gEntry = gameId ? gameMap[gameId] : null;
-  var hasOverlay = gEntry && gEntry.overlayLabel;
+  var hasOverlay = hasOwnLook(gEntry);
 
   if (val === 'overlay' || val === NATIVE_ID) {
     // Native = the author's own look (no override); overlay = the game's own overlay
-    applyChrome(getTheme(val));
+    applyChrome(chromeTheme(gameId, val));
     if (hasOverlay) {
       setTimeout(function() { sendGameMessage({ type: 'ifhub:restoreOverlay' }); }, CONFIG.IFRAME_THEME_DELAY_MS);
     } else {
@@ -1382,7 +1419,7 @@ function themeGameIframe() {
   // it can: a player that declares an overlay but predates theme-listener.js
   // would otherwise get no theming at all, with nothing to show it failed.
   var g = currentGame ? gameMap[currentGame] : null;
-  if (g && g.overlayLabel && overlayReady) return;
+  if (hasOwnLook(g) && overlayReady) return;
 
   var sel = document.getElementById('style-select');
   var val = sel ? sel.value : getThemeId();
@@ -1459,13 +1496,15 @@ function switchGame(gameId) {
   iframe.onload = function() {
     var sel = document.getElementById('style-select');
     if (sel && sel.value !== 'overlay' && sel.value !== NATIVE_ID) {
-      if (g && g.overlayLabel) {
+      if (hasOwnLook(g)) {
         var theme = getTheme(sel.value);
         sendGameMessage({
           type: 'ifhub:applyTheme',
           game: theme.game,
           scrollbar: theme.scrollbar
         });
+        // a game that has not said it themes itself is themed from here
+        if (!overlayReady) themeGameIframe();
       } else {
         themeGameIframe();
       }

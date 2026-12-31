@@ -63,7 +63,7 @@ Each game only includes rules for its own overlay elements. The suppression CSS 
 **Key design decisions:**
 - The mood engine (`MoodEngine.init()`) keeps running — it still observes room changes and updates `--mood-*` variables. These just have no visual effect while the platform override style is in place.
 - When the overlay is restored via `ifhub:restoreOverlay`, the override style is removed and `body.platform-theme-active` is removed. The mood state instantly reflects the current room.
-- The `overlayLabel` field in `games.json` controls which games show an overlay option in the hub's style dropdown.
+- A game with `style =` in its `ifhub.conf` (or an `overlayLabel`) has its own look: the hub's style dropdown lists it first, the game opens in it whatever theme the hub is in, and a theme chosen for that game is remembered for that game alone (ifhub#170). `overlayLabel` names the entry; without it the entry reads "Game's own look".
 
 **postMessage protocol:**
 
@@ -313,7 +313,7 @@ Seasons uses the shared `mood-engine.js`. Zork1 and feverdream still use inline 
 
 When a platform theme is selected in the hub's style dropdown, `app.html` directly injects `<style id="ifhub-theme-override">` into all same-origin iframes (game, source, walkthrough, tests) via `contentDocument`. Engine-specific CSS builders (`buildParchmentCSS`, `buildInkCSS`, `buildBasicCSS`, `buildRezCSS`, `buildChromeCSS`, `buildTestReportCSS`) target the correct selectors for each page type. The tests iframe uses `buildTestReportCSS` which maps chrome properties to ifplayer's CSS custom properties (`--bg`, `--fg`, `--pass`, `--fail`, etc.) with adaptive light/dark pass/fail colors.
 
-Games with `overlayLabel` in `games.json` are exempt from direct injection — they receive `ifhub:applyTheme` / `ifhub:restoreOverlay` via postMessage so their own listener can coordinate `body.platform-theme-active` to suppress visual effects while the mood engine continues running. Non-overlay game `play.html` files do not need a theme listener script.
+Games with their own look that announce `ifhub:overlayReady` are exempt from direct injection — they receive `ifhub:applyTheme` / `ifhub:restoreOverlay` via postMessage so their own listener can coordinate `body.platform-theme-active` to suppress visual effects while the mood engine continues running. Non-overlay game `play.html` files do not need a theme listener script.
 
 ## Troubleshooting
 
