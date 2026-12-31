@@ -99,7 +99,7 @@ Every address in the registry is relative to the hub's folder (`../zork1/play.ht
 | `styleUrl` | the stylesheet named by `style =`, when the file exists; shown in the CSS pane |
 | `landingUrl` | `../<game>/` when the game has an `index.html` |
 | `sound` | `blorb` for games with embedded audio |
-| `overlayLabel` | the name of the game's own CSS overlay (§5.2) |
+| `overlayLabel` | the name the Style dropdown gives the game's own look (§5.2); optional, the entry reads "Game's own look" without it |
 | `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | group data (§3.2) |
 | `group`, `groupTitle`, `groupKind`, `groupLabel`, `groupRank`, `groupMain` | on every member of a group of two or more, the group as `build_games.py` resolved it (§3.2): the key the members share, the name the player's bar shows, `steps` or `editions` (absent means `versions`), the member's name in the menu, its place in reading order, and `true` on the main game. The player reads these and works nothing out itself (#169) |
 
@@ -150,11 +150,11 @@ A theme named after a system uses that system's palette: MS-DOS is CGA light gra
 
 ### 5.2 Style dropdown and overlays
 
-In the player the Style dropdown lists the platform themes, then a separator, then **Native**. For a game with `overlayLabel` its own overlay comes first, before the themes, and is that game's default.
+In the player the Style dropdown lists the platform themes, then a separator, then **Native**. A game has its own look when its `ifhub.conf` names a stylesheet with `style =` (`styleUrl` in the registry; `overlayLabel` alone still counts). Its own look comes first in the dropdown, before the themes, and is that game's default.
 
 Native is the one entry that is not a theme: it injects nothing into pages the hub did not write — the game's own player, its own `source.html` when it ships one, and the workspace's tests report — so they can be seen as their author built them. Surfaces the hub does write (chrome, the source pane, the walkthrough viewer) still need colors and fall back to classic. Under Native the ifPlayer tests report therefore shows its own light theme inside a dark hub, which is what Native asks for.
 
-An overlay is a game's default, not a lock: any theme, Classic and Native included, overrides it, and that choice is remembered across games. The selection lives in the URL as `?theme=` (omitted when it is the game's own default) and in `localStorage` under `ifhub-theme`. Choosing a platform theme injects a style block into the same-origin game, source-browser, walkthrough and tests iframes, using engine-specific CSS builders chosen by the game's `engine` (Parchment for Inform 7 and Z-machine, Ink, BASIC for every BASIC dialect, Rez, Sharpee, and the test report; Sharpee pages are themed through their `--theme-*` variables plus explicit rules for the menu bar, dropdowns, status bar, input line and dialogs), and posts `ifhub:applyTheme` to the game. Choosing the overlay posts `ifhub:restoreOverlay`.
+There are two choices, kept apart (#170). The hub's theme, picked in the library or on a plain game, is stored in `localStorage` under `ifhub-theme`: it colors the library, the player's bar and panels, and every game with no look of its own. A game with its own look opens in that look whatever the hub's theme is, with the bar and panels around it in the hub's theme. Its own look is a default, not a lock: a theme chosen in the dropdown while that game is open, Classic and Native included, overrides it for that game only, is stored under `ifhub-theme-game:<id>`, and survives switching away and back; choosing the game's own look again removes it. The selection lives in the URL as `?theme=` (omitted when it is the game's default); on a link to a game with its own look, `?theme=` overrides that game alone. Choosing a platform theme injects a style block into the same-origin game, source-browser, walkthrough and tests iframes, using engine-specific CSS builders chosen by the game's `engine` (Parchment for Inform 7 and Z-machine, Ink, BASIC for every BASIC dialect, Rez, Sharpee, and the test report; Sharpee pages are themed through their `--theme-*` variables plus explicit rules for the menu bar, dropdowns, status bar, input line and dialogs), and posts `ifhub:applyTheme` to the game. Choosing the overlay posts `ifhub:restoreOverlay`.
 
 ### 5.4 CRT
 
