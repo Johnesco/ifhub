@@ -52,7 +52,7 @@ sound = blorb                    # optional: game has embedded audio
 hub = yes                        # the hub lists the game only when this is yes (ship.py --list / --unlist)
 ```
 
-Games that belong together are grouped into one card: `versionPrimary = yes` on the one that opens first, `versionOf = <primary>` and `versionLabel = ...` on the others. `groupKind` on the primary says what the group is: `versions` (the default: releases of one game), `steps` (ordered lessons) or `editions` (the same game in several engines). See `reference/multi-version-guide.md`.
+Games that belong together are grouped into one card by one line: `versionOf = <key>` on every member, where the key is the main game's folder name (the main game needs no line when others name it; `versionPrimary = yes` says it outright). A member's label comes from `versionLabel`, else from the parentheses in its title, and its order from the number in its folder name. `python tools/check_groups.py` shows the groups and reports a misspelled or missing line. `groupKind` on the main game says what the group is: `versions` (the default: releases of one game), `steps` (ordered lessons) or `editions` (the same game in several engines). See `reference/multi-version-guide.md`.
 
 The hub reads nothing else. Anything engine-specific (test configs, compiler settings) is the workspace's business.
 
@@ -113,11 +113,35 @@ A first publish is decided by whether the folder has a **remote**, not by whethe
 
 `--local` rebuilds the registry on disk and stops before step 4. Steps 4 and 6 are the only ones that touch GitHub.
 
-## 4. Snapshots and versions
+## 4. The showroom
+
+There are two hubs (#163). The **workshop**, `johnesco.github.io/ifhub/`, is everything above: a push to a game's repo changes what it shows, and it lists the games that say `hub = yes`. The **showroom**, `iamnotastone.com/ifhub/`, is for finished work. It shows the version of a game that was last copied into it, and nothing reaches it except through one command:
+
+```bash
+python tools/showroom.py <game>...            # copy each game, as committed now, with its card
+python tools/showroom.py --hub                # copy the hub's own pages (library, player, themes)
+python tools/showroom.py <game>... --remove   # take the card and the copy out
+python tools/showroom.py --status             # per game: in the showroom or not, and whether the copy matches
+python tools/showroom.py ... --dry-run        # say what would change; write nothing
+python tools/showroom.py ... --tree <folder>  # write a trial tree; commit and push nothing
+python tools/serve.py --tree <folder>         # look at a trial tree (or the gallery repo) locally
+python tools/check_links.py --showroom [--deployed]
+```
+
+- **Where it lives.** The `showroom` block of `workspaces.json` names the gallery repo (`../iamnotastone.github.io`), the hub's folder in it (`ifhub`) and its address. The hub's `site/` files sit at `ifhub/`, each game at `ifhub/<game>/`: the games are inside the hub's folder there, not beside it, and `showroom.py` switches the layout in `tools/lib/paths.py` accordingly (`./` and `../`).
+- **What a game snapshot copies.** The files the game's Pages workflow publishes (`web/*`, `lib`, `assets`, `audio`, `sfx`, `src`, and the root's html, txt, ni, ink, json, bas, js, css, rez and story files), plus `ifhub.conf`, read from the game repo's HEAD commit. Uncommitted work is never copied. The game is copied whole, with its own interpreter. Its `index.html` is not copied; the showroom writes a one-line page there that opens the game in the hub's player.
+- **What `--hub` copies.** `site/` at the hub's HEAD, without `games.json` and `cards.json`. A real run requires the checkout to be at `origin/master` with nothing uncommitted under `site/`. A merge to `master` changes the workshop at once; the showroom changes only when this is run. Snapshotting a game does not carry hub changes along.
+- **Only what changed is written.** Each file is compared by content with what the showroom holds. A group is not a unit: every member is its own snapshot, and several games in one command make one commit in the gallery repo.
+- **The showroom has its own registry.** `ifhub/games.json` and `ifhub/cards.json` are rebuilt from the copies, so a card says what the snapshotted version says. A game is listed there because its folder is there; `hub =` is not read. A group's card is built from the members that are in the showroom, and a member whose primary is not there gets a card of its own. `ifhub/showroom.json` records the commit each copy came from, which is what `--status` compares.
+- **No `johnesco.github.io` address.** If any file a snapshot would put in the showroom contains one, the command stops and writes nothing. Fix the game (or the hub), commit, and run it again.
+- **Before a real run** the gallery repo must be on its default branch, level with its remote, with nothing uncommitted under `ifhub/`. The commit message names each game and the commit it came from; `IFHUB_COAUTHOR` adds a trailer as it does for `publish.py`.
+- `ifhub/.gitattributes` turns line-ending conversion off for the folder, so a copy stays byte for byte what the game committed.
+
+## 5. Snapshots and versions
 
 Publish whenever the game is worth showing; `ship.py` is idempotent. To keep an older state visible next to the current one, give it its own folder and repo (`zork1-v1`, `zork1-v2`, ...) and mark the group with `versionOf` / `versionPrimary` in `ifhub.conf`; the landing page for the group is generated by `tools/build_landing.py`. The same fields group a tutorial's steps (`groupKind = steps`) and one game's engine editions (`groupKind = editions`, where each edition keeps its own landing page). A plain git tag in the game repo is enough when the old state does not need to stay playable.
 
-## 5. Adding an engine
+## 6. Adding an engine
 
 1. Make a workspace `C:/code/text-games/<engine>/` and add its root to `workspaces.json`.
 2. Give it `tools/build.py <game>` that produces the folder in section 1. Copy `theme-listener.js` from an existing workspace into the player so hub themes apply.
@@ -126,7 +150,7 @@ Publish whenever the game is worth showing; `ship.py` is idempotent. To keep an 
 
 The hub itself does not need to know the engine name; `build_games.py` copies whatever `engine =` says into `games.json`, and `hubs.json` can filter on it.
 
-## 6. Where things live
+## 7. Where things live
 
 | Thing | Location |
 |---|---|

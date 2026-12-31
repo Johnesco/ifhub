@@ -31,32 +31,13 @@
     <button class="view-toggle" data-pane="css" aria-pressed="false" style="display:none">CSS</button>
   </div>
   <div class="look-wrap">
-    <button class="tb-btn" id="look-btn" aria-expanded="false" aria-controls="look-panel">Look and sound</button>
+    <button class="tb-btn" id="look-btn" aria-expanded="false" aria-controls="look-panel">Look</button>
     <div class="look-panel" id="look-panel" hidden>
       <div class="look-row">
         <span id="theme-label">Look</span>
         <div id="theme-picker"></div>
       </div>
       <label class="look-row crt-toggle" title="Scanlines over the game pane">CRT scanlines <input type="checkbox" id="crt-toggle"></label>
-      <div class="look-row" id="sound-controls" style="display:none;">
-        <span>Sound</span>
-        <span class="sound-set">
-        <button id="mute-btn" title="Toggle sound" aria-label="Mute">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="6,9 2,9 2,15 6,15 11,19 11,5"/>
-        <path class="sound-wave" d="M14,9.5 C14.8,10.3 15.3,11.1 15.3,12 C15.3,12.9 14.8,13.7 14,14.5"
-          stroke="#aa9966" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <path class="sound-wave" d="M16,7.5 C17.5,9 18.3,10.5 18.3,12 C18.3,13.5 17.5,15 16,16.5"
-          stroke="#aa9966" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <line class="mute-x" x1="15" y1="9" x2="21" y2="15"
-          stroke="#aa9966" stroke-width="2" stroke-linecap="round"/>
-        <line class="mute-x" x1="21" y1="9" x2="15" y2="15"
-          stroke="#aa9966" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
-        <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="Volume" title="Volume">
-        </span>
-      </div>
     </div>
   </div>
   <button class="tb-btn" id="hide-bar-btn" title="Hide this bar and leave only the game">Hide bar</button>

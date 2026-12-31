@@ -3,6 +3,7 @@
 
 Usage:
     python tools/serve.py [--port 8892] [--bind 127.0.0.1]
+    python tools/serve.py --tree <folder>     serve a showroom tree instead (#163)
     PORT=<n> python tools/serve.py      (--port overrides; default 8892)
 
     /ifhub/...    -> site/                  (the hub)
@@ -92,16 +93,30 @@ def main() -> None:
     parser.add_argument("--base", default="",
                         help="serve everything under this folder (e.g. /demo/site), to check "
                              "that the hub does not depend on sitting at the domain root")
+    parser.add_argument("--tree", default="",
+                        help="serve this folder as the whole site instead (a showroom tree: the "
+                             "gallery repo, or a trial folder written by showroom.py --tree)")
     args = parser.parse_args()
 
-    roots: dict[str, Path] = {"ifhub": paths.SITE_DIR}
-    roots.update(paths.discover_games())
+    if args.tree:
+        # The showroom keeps the hub and its games in one folder, so there is nothing to
+        # map: every first-level folder of the tree is served as it is (#163).
+        tree = Path(args.tree).resolve()
+        roots = {p.name: p for p in tree.iterdir() if p.is_dir()}
+        folder = paths.showroom_config()["folder"]
+        if folder not in roots:
+            sys.exit(f"ERROR: {tree} has no {folder}/ folder.")
+        roots["ifhub"] = roots[folder]
+    else:
+        roots = {"ifhub": paths.SITE_DIR}
+        roots.update(paths.discover_games())
     HubHandler.roots = roots
     HubHandler.base = [p for p in args.base.split("/") if p]
     prefix = "".join("/" + p for p in HubHandler.base)
 
     server = http.server.ThreadingHTTPServer((args.bind, args.port), HubHandler)
-    print(f"IF Hub local preview: http://{args.bind}:{args.port}{prefix}/ifhub/   ({len(roots) - 1} game folders)")
+    print(f"IF Hub local preview: http://{args.bind}:{args.port}{prefix}/ifhub/   "
+          + (f"({args.tree})" if args.tree else f"({len(roots) - 1} game folders)"))
     print(f"  player:  http://{args.bind}:{args.port}{prefix}/ifhub/app.html?game=<game>")
     print("  Ctrl-C to stop")
     try:

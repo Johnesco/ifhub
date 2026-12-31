@@ -12,6 +12,8 @@ IF Hub is receive-only. Games are written, built, and tested in their own engine
 2. **Ship to the hub** — `python tools/ship.py <game>` checks that folder, adds the hub's wrapper pages, registers the game in `site/games.json`, publishes the folder to its own GitHub Pages repo (`johnesco.github.io/<game>/`), and pushes the hub. A shipped game plays at its own address; `python tools/ship.py <game> --list` puts it in the hub.
 3. **Play** — the hub iframes the game from its own URL. Nothing is copied into the hub.
 
+4. **Show** — finished games are copied to the showroom, [iamnotastone.com/ifhub](https://iamnotastone.com/ifhub/), with `python tools/showroom.py <game>`. The site above is the workshop and follows every push; the showroom changes only when that command is run.
+
 The folder contract and the per-engine commands are in [docs/publishing.md](docs/publishing.md).
 
 ## Engines

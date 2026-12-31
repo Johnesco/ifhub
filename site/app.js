@@ -8,7 +8,6 @@ var CONFIG = {
   MIN_PANE_WIDTH: 200,
   SEARCH_MIN_LENGTH: 2,
   SEARCH_DEBOUNCE_MS: 200,
-  DEFAULT_VOLUME: 70,
   IFRAME_THEME_DELAY_MS: 500
 };
 
@@ -42,7 +41,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('library-link').href = hubParam ? 'index.html?hub=' + hubParam : 'index.html';
 
     bindUI();
-    initSoundControls();
 
     initCrt();
     buildStyleDropdown(null);
@@ -63,65 +61,41 @@ document.addEventListener('DOMContentLoaded', function() {
 /* ==================================================================
    GROUP MENU — the other versions, steps or engine editions of this game
    ================================================================== */
-// A group is the primary (no versionOf) plus every entry whose versionOf names it. The
-// primary's groupKind says what the members are (#145), and so how they are ordered:
-//   versions (default)  primary, then newest first
-//   steps               first step first, the primary (the finished game) last
-//   editions            primary, then the other engines by label
-// The same orders build_games.py gives a card's versions.
+// build_games.py resolves every group and writes it into games.json (#169): `group` (the
+// key the members share), `groupRank` (reading order), `groupLabel`, `groupTitle`,
+// `groupKind` and `groupMain`. Nothing about a group is worked out here, so the library's
+// card and this menu cannot disagree, and a group does not need its main game.
+//   versions (default)  main game, then newest first
+//   steps               first step first, the main game (the finished game) last
+//   editions            main game, then the other engines by label
 function versionGroup(g) {
-  var base = g.versionOf || g.id;
-  var rest = games.filter(function(x) { return x.versionOf === base; });
-  if (!rest.length || !gameMap[base]) return [g];
-  var kind = groupKind(g);
-  if (kind === 'steps') {
-    rest.sort(function(a, b) { return versionRank(a) - versionRank(b); });
-    return rest.concat([gameMap[base]]);
-  }
-  if (kind === 'editions') {
-    rest.sort(function(a, b) {
-      return (versionRank(a) - versionRank(b)) ||
-             versionMenuLabel(a).toLowerCase().localeCompare(versionMenuLabel(b).toLowerCase());
-    });
-  } else {
-    rest.sort(function(a, b) { return versionRank(b) - versionRank(a); });
-  }
-  return [gameMap[base]].concat(rest);
+  if (!g.group) return [g];
+  return games.filter(function(x) { return x.group === g.group; })
+              .sort(function(a, b) { return a.groupRank - b.groupRank; });
 }
 
 function groupKind(g) {
-  var primary = gameMap[g.versionOf || g.id];
-  return (primary && primary.groupKind) || 'versions';
+  return g.groupKind || 'versions';
 }
 
 var GROUP_MENU_NAMES = { versions: 'Version', steps: 'Step', editions: 'Engine' };
 
-// In a steps group, the step after this one. The primary is the finished game and the
+// In a steps group, the step after this one. The main game is the finished game and the
 // last step is that game under another name, so neither has a next.
 function nextStep(g, group) {
-  if (groupKind(g) !== 'steps' || !g.versionOf) return null;
+  if (groupKind(g) !== 'steps' || g.groupMain) return null;
   var next = group[group.indexOf(g) + 1];
-  return next && next.versionOf ? next : null;
-}
-
-// versionOrder when the conf gives one, else the number in the id's -vN suffix: the same
-// rule build_games.py uses to order a card's versions.
-function versionRank(x) {
-  if (x.versionOrder !== undefined) return x.versionOrder;
-  var m = /-v(\d+)/.exec(x.id);
-  return m ? parseInt(m[1], 10) : 0;
+  return next && !next.groupMain ? next : null;
 }
 
 function versionMenuLabel(x) {
-  if (!x.versionOf) return x.versionPrimaryLabel || x.versionLabel || 'Current';
-  return x.versionLabel || x.title;
+  return x.groupLabel || x.title;
 }
 
 // The bar names the game, not the version: "Zork I (Current)" reads as "Zork I" beside
 // a menu that already says Current.
 function barTitle(g, group) {
-  if (group.length < 2) return g.title;
-  return gameMap[g.versionOf || g.id].title.replace(/\s*\([^)]*\)\s*$/, '');
+  return group.length < 2 ? g.title : g.groupTitle;
 }
 
 function buildVersionMenu(g) {
@@ -147,7 +121,7 @@ function buildVersionMenu(g) {
 }
 
 /* ==================================================================
-   BAR — Look and sound popover, and hiding the bar altogether
+   BAR — Look popover, and hiding the bar altogether
    ================================================================== */
 function setLookOpen(open) {
   document.getElementById('look-panel').hidden = !open;
@@ -230,7 +204,7 @@ function bindUI() {
     if (this.value !== currentGame) switchGame(this.value);
   });
 
-  // Look and sound popover. A click inside the game lands in its iframe and never
+  // Look popover. A click inside the game lands in its iframe and never
   // reaches this document, so the window losing focus closes it too.
   var lookBtn = document.getElementById('look-btn');
   var lookPanel = document.getElementById('look-panel');
@@ -1180,9 +1154,9 @@ function loadTestsForGame(gameId) {
 }
 
 /* ==================================================================
-   SOUND CONTROLS
+   MESSAGES TO AND FROM THE GAME
+   (volume is the game page's own business: its floating control, #148)
    ================================================================== */
-var soundReady = false;
 // Set when the game in the frame announces it renders hub themes itself.
 // Declaring an overlay is a claim; this is the confirmation. See
 // themeGameIframe() for why the difference matters.
@@ -1196,44 +1170,6 @@ window.addEventListener('message', function (e) {
   overlayReady = true;
   themeGameIframe();  // re-apply now that we know to step back
 });
-
-function initSoundControls() {
-  var controls = document.getElementById('sound-controls');
-  var muteBtn = document.getElementById('mute-btn');
-  var slider = document.getElementById('volume-slider');
-
-  // Restore persisted state
-  var savedMuted = localStorage.getItem('ifhub-audio-muted');
-  var savedVolume = localStorage.getItem('ifhub-audio-volume');
-  var isMuted = savedMuted === '1';
-  var volume = savedVolume !== null ? parseInt(savedVolume, 10) : CONFIG.DEFAULT_VOLUME;
-
-  slider.value = volume;
-  muteBtn.classList.toggle('muted', isMuted);
-
-  muteBtn.addEventListener('click', function () {
-    isMuted = !isMuted;
-    localStorage.setItem('ifhub-audio-muted', isMuted ? '1' : '0');
-    muteBtn.classList.toggle('muted', isMuted);
-    sendGameMessage({ type: 'ifhub:setMute', muted: isMuted });
-  });
-
-  slider.addEventListener('input', function () {
-    volume = parseInt(this.value, 10);
-    localStorage.setItem('ifhub-audio-volume', volume);
-    sendGameMessage({ type: 'ifhub:setVolume', volume: volume / 100 });
-  });
-
-  // Listen for soundReady from iframe
-  window.addEventListener('message', function (e) {
-    if (!e.data || e.data.type !== 'ifhub:soundReady') return;
-    soundReady = true;
-    controls.style.display = '';
-    // Push current state to iframe
-    sendGameMessage({ type: 'ifhub:setMute', muted: isMuted });
-    sendGameMessage({ type: 'ifhub:setVolume', volume: volume / 100 });
-  });
-}
 
 function sendGameMessage(msg) {
   var iframe = document.getElementById('game-frame');
@@ -1500,10 +1436,8 @@ function switchGame(gameId) {
   // Keep current view when switching games
   var currentViewMode = getViewMode();
 
-  // Hide sound controls until iframe reports ready
-  soundReady = false;
+  // Until the new game says otherwise, the hub themes it
   overlayReady = false;
-  document.getElementById('sound-controls').style.display = 'none';
 
   // Bar: this game's title and its other versions
   buildVersionMenu(g);

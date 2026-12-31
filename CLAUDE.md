@@ -3,6 +3,7 @@
 IF Hub is **receive-only**. It displays a game, its source, and its walkthrough (plus a test report and a stylesheet when the game ships them). It does not build, compile, or test games. Every engine has its own workspace under `C:\code\text-games\<engine>\` with a `tools/build.py`; the hub takes the folder that produces and puts it online.
 
 - Live site: https://johnesco.github.io/ifhub/ — deployed from `site/` by GitHub Actions on every push to `master` that touches `site/**`.
+- **Two hubs (#163).** That site is the workshop: it shows every game's latest push. The showroom, https://iamnotastone.com/ifhub/, is for finished work and shows only what `tools/showroom.py` copied into it: the hub's pages and each game's web files live in the `ifhub/` folder of the gallery repo (`C:\code\iamnotastone.github.io`, named in `workspaces.json`), games at `ifhub/<game>/`. Nothing in the showroom may name a `johnesco.github.io` address; the snapshot refuses a file that does.
 - Each game is its own git repo, published to `https://johnesco.github.io/<game>/`. The hub iframes it from there; nothing is copied into the hub.
 - This is a personal showcase for getting games in front of people quickly, not a product.
 
@@ -42,10 +43,20 @@ python tools/conf.py <game>... --add-tag demo  # change ifhub.conf lines (--set 
 python tools/status.py [--deployed]          # every game folder: listed, branch, uncommitted, unpushed; --deployed adds remote and live
 python tools/wait_live.py <game>... [--hub]  # wait for a Pages deploy and check the live address
 
+# The showroom (iamnotastone.com/ifhub/): only these commands put anything there
+python tools/showroom.py <game>...           # copy each game, as committed, into the showroom with its card; commit and push the gallery repo
+python tools/showroom.py --hub               # copy the hub's own pages (site/ at master) into the showroom
+python tools/showroom.py <game>... --remove  # take the card and the copy out
+python tools/showroom.py --status            # what the showroom holds, and whether each copy matches its source
+python tools/showroom.py ... --dry-run       # say what would change; write nothing
+python tools/showroom.py ... --tree <folder> # a local trial in a scratch folder; then: python tools/serve.py --tree <folder>
+
 # Maintenance
 python tools/build_games.py              # regenerate site/games.json + site/cards.json from every ifhub.conf
 python tools/check_links.py [--fix]      # verify every URL in the registry resolves on disk
 python tools/check_links.py --deployed   # verify every URL resolves on the LIVE site (catches a registry ahead of what is published)
+python tools/check_links.py --showroom [--deployed]  # the same two checks for the showroom's registry
+python tools/check_groups.py [--all] [--showroom]    # how games are grouped into cards, and what is wrong with the grouping
 python tools/build_landing.py --all      # regenerate landing pages for versioned groups (zork1)
 python tools/check_drift.py [--fix]      # which games carry a stale Pages workflow or landing page; --fix re-publishes them (--force for landing pages)
 python tools/check_drift.py --deployed   # the same, read from each remote's default branch: what Pages actually runs, not what the folder has
@@ -56,7 +67,7 @@ python tools/check_drift.py --deployed   # the same, read from each remote's def
 ```
 ifhub/
 ├── CLAUDE.md, README.md
-├── workspaces.json          ← roots scanned for game folders: ../text-games/<engine>
+├── workspaces.json          ← roots scanned for game folders: ../text-games/<engine>; `showroom`: where the gallery repo is
 ├── site/                    ← the static hub: index.html + library.js (the library: a grid of cards), app.html + app.css + app.js (the player),
 │                              walkthrough.html (walkthrough viewer), themes.js (themes), count.js (visit counting, on iamnotastone.com only), hub.js (data loading,
 │                              collections), search.js + search.css (the one text search, used by both the
@@ -70,8 +81,9 @@ ifhub/
 │   ├── publish.py           ← push a game folder to Johnesco/<game> and enable Pages
 │   ├── push_hub.py          ← commit + push site/games.json, cards.json, hubs.json
 │   ├── conf.py              ← change lines of a game's ifhub.conf, push the registry
+│   ├── showroom.py          ← snapshot the hub's pages and games into the showroom (the gallery repo's ifhub/ folder)
 │   ├── status.py, wait_live.py ← read-only: where every game folder stands; is a push live yet
-│   ├── check_links.py, check_drift.py, build_landing.py, serve.py (local preview: hub + games on one port)
+│   ├── check_links.py, check_groups.py, check_drift.py, build_landing.py, serve.py (local preview: hub + games on one port)
 │   ├── build_topaz.py       ← Amiga disk font → site/fonts/TopazDoubleSerif.ttf (needs fonttools)
 │   ├── fonts/               ← vendored font sources the hub builds from, each with a SOURCE.md
 │   ├── web/                 ← landing-page generator + templates (single game, versioned group)
@@ -86,8 +98,8 @@ ifhub/
 ## Hub behavior worth knowing
 
 - `site/app.html` is the player: one game under a thin bar, with source, walkthrough, tests, and CSS as optional side panels. It has no game or collection menu; another game is chosen in the library (#143). Source is fetched raw and highlighted in the hub (Inform 7, Rez, Ink, BASIC, Chord; games with `sourceBrowser = yes` are iframed instead); the CSS pane shows the stylesheet named by `style =` through the same code table; walkthroughs render in `site/walkthrough.html?game=<id>` from the game's txt files; 15 platform themes from `themes.js`; `site/index.html` is the library: a grid with one card per game or group, search, an Engine filter and a demos toggle; a card expands to take the page (members, about text from the game's `landing.json`), Play into the player (#152); `hubs.json` only keeps old `?hub=` links working. Theming reaches into game pages through `theme-listener.js` (each workspace ships a copy) and `ifhub:applyTheme` messages. See `reference/css-overlay.md`.
-- Groups (zork1 v0..v3, dracula, familyzoo, cloak): `versionOf` / `versionPrimary` in `ifhub.conf` collapse a group into one card; `groupKind` on the primary says whether the members are `versions` (default), `steps` (a tutorial, with a Next step button) or `editions` (one game in several engines). See `reference/multi-version-guide.md`.
-- Local preview: `python tools/serve.py` (or the `hub-site` launch config) serves `site/` at `/ifhub/` and every game folder at `/<game>/` on one port, the same URL layout as GitHub Pages. Zero configuration, nothing to install. `--base <folder>` serves it all under a folder.
+- Groups (zork1 v0..v3, dracula, familyzoo, cloak): every member names one key with `versionOf` in `ifhub.conf` and the group is one card, with or without its main game (#169); `build_games.py` resolves groups once and writes them into `games.json` (`group`, `groupRank`, ...), which the player reads; `tools/check_groups.py` reports a broken group; `groupKind` on the primary says whether the members are `versions` (default), `steps` (a tutorial, with a Next step button) or `editions` (one game in several engines). See `reference/multi-version-guide.md`.
+- Local preview: `python tools/serve.py` (or the `hub-site` launch config) serves `site/` at `/ifhub/` and every game folder at `/<game>/` on one port, the same URL layout as GitHub Pages. Zero configuration, nothing to install. `--base <folder>` serves it all under a folder; `--tree <folder>` serves a showroom tree instead.
 - The hub does not assume the domain root (#154): the registry, `themes.js` and the landing-page templates use relative addresses only. The layout is two lines in `tools/lib/paths.py` (`GAMES_FROM_HUB`, `HUB_FROM_GAME`); never write an address that starts with `/`.
 
 ## Engine workspaces (outside this repo)

@@ -51,15 +51,15 @@ The address bar is always a shareable link to what is on screen: every version, 
 
 The player holds one game. There is no collection or game selector: another game is chosen in the library, which the Library link returns to.
 
-Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look and sound**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
+Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
 
-Look and sound is a popover holding the Style dropdown (§5.2), the CRT scanlines checkbox (§5.4) and the sound controls (§6, shown only when the game reports sound). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
+Look is a popover holding the Style dropdown (§5.2) and the CRT scanlines checkbox (§5.4). Volume is not in the bar: a game with sound carries its own control (§6). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
 
 Hide bar removes the bar so the game has the whole window, and leaves a small Show bar tab at the top right. The state is `?bar=0`, so a link or a reload keeps it. It replaces the old Full Page link to the game's bare `play.html`.
 
 Panels: the game opens alone. Source, Walkthrough, Tests and CSS are mutually exclusive and open beside it; clicking the open one closes it. A button appears only when the game has that file: Walkthrough needs `walkthroughUrl`, Tests `testsUrl`, CSS `styleUrl`. While a panel is open a Game button appears before them; turning it off gives the panel the full width, which is what a `?view=source` link opens. The combination is written to `?view=`. A link to a panel the game lacks opens Source.
 
-Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look and sound popover spans its width.
+Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look popover spans its width.
 
 Panes:
 
@@ -101,17 +101,19 @@ Every address in the registry is relative to the hub's folder (`../zork1/play.ht
 | `sound` | `blorb` for games with embedded audio |
 | `overlayLabel` | the name of the game's own CSS overlay (§5.2) |
 | `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | group data (§3.2) |
-| `groupKind` | on a group's primary: `steps` or `editions`; absent means `versions` (§3.2) |
+| `group`, `groupTitle`, `groupKind`, `groupLabel`, `groupRank`, `groupMain` | on every member of a group of two or more, the group as `build_games.py` resolved it (§3.2): the key the members share, the name the player's bar shows, `steps` or `editions` (absent means `versions`), the member's name in the menu, its place in reading order, and `true` on the main game. The player reads these and works nothing out itself (#169) |
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical; `base` is the group's key.
+
+A group is every game that names the same key with `versionOf` (#169). The game whose id is the key, or that says `versionPrimary = yes`, is the main game and belongs to the group without naming it; so does an id of the form `<key>-vN` when the key is in use. A group exists whenever one of its members is present. When the main game is absent, a member stands in for it on the card (the newest version, the last step, the first edition), and the card lacks only the long text, which lives in the main game's `landing.json`. A member's label is its `versionLabel`, else what its title says in parentheses; its order is `versionOrder`, else the number in its id. `python tools/check_groups.py` prints the groups and reports a group without its main game, a game alone in its group, two main games, members that disagree on `groupKind`, and two cards with one title.
 
 What an expanded card shows (§2.1) is read from the game folders when the registry is built:
 
 - From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`). Links in this text are written relative to the game's folder and rewritten for the hub; `hub:<page>` is a link into the hub, and for the card and each member its `summary` and `features` from the file's `versions` map.
 
-A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
+A group is one of three kinds, set by `groupKind` in the main game's `ifhub.conf` (any member may state it, so the kind survives without the main game):
 
 | `groupKind` | The members are | Menu | Order | Landing page |
 |---|---|---|---|---|
@@ -168,18 +170,16 @@ The pattern is sized in whole device pixels, not CSS pixels. On a display scaled
 |---|---|---|---|
 | `ifhub:applyTheme` | hub → game | `game`, `scrollbar` | apply the theme colors; the game adds `body.platform-theme-active` and hides its own effects |
 | `ifhub:restoreOverlay` | hub → game | | remove the theme and restore the game's own overlay |
-| `ifhub:soundReady` | game → hub | | the game has audio; show the sound controls |
-| `ifhub:setMute` | hub → game | `muted` | |
-| `ifhub:setVolume` | hub → game | `volume` (0 to 1) | |
 
 ## 6. Sound controls
 
-Games with embedded blorb audio play it through their own Parchment copy. Once a game posts `ifhub:soundReady`, the player shows a mute button and a 0 to 100 volume slider, pushes the stored state to the game, and persists it under `ifhub-audio-muted` and `ifhub-audio-volume`.
+The hub has no sound controls (#148). A game with sound carries its own: its page loads `sound-control.js`, which its engine workspace's build adds, and that script puts one master volume over everything the page plays and draws a small floating control (a speaker icon; a slider and a Mute button behind it) once audio starts. It works at the game's own address and inside the player alike, and a game without sound never shows it. The setting is kept in the browser under `ifhub-audio-volume` (0 to 100) and `ifhub-audio-muted`, shared by every game on the same site. No message passes between the hub and the game for sound.
 
 ## 7. Hosting and local development
 
 - The hub deploys to GitHub Pages from `site/` through the Actions workflow on every push to `master` that touches `site/**`. Games deploy from their own repos.
-- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. `--base <folder>` serves the whole tree under a folder, to check that nothing depends on the domain root. Opening the files over `file://` does not work.
+- There is a second copy of the hub, the showroom, at `iamnotastone.com/ifhub/` (#163). It is the same pages with its own `games.json` and `cards.json`, and its games sit inside the hub's folder (`ifhub/<game>/`) instead of beside it, so its registry addresses begin `./`. It changes only when `tools/showroom.py` copies something into it: a game's committed web files, or the hub's pages. There a game's own address, `ifhub/<game>/`, opens the game in the player. See `docs/publishing.md`, section 4.
+- Locally, `python tools/serve.py` serves `site/` at `/ifhub/` and every game folder at `/<game>/` on port 8892; the `hub-site` launch config runs it. `--base <folder>` serves the whole tree under a folder, to check that nothing depends on the domain root; `--tree <folder>` serves a showroom tree. Opening the files over `file://` does not work.
 
 ## 8. Building and publishing
 

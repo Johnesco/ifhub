@@ -34,6 +34,47 @@ GAMES_FROM_HUB = "../"        # from the hub's folder to the folder that holds t
 HUB_FROM_GAME = "../ifhub/"   # from a game folder to the hub
 
 
+def use_layout(games_from_hub: str, hub_from_game: str) -> None:
+    """Switch the layout for the rest of this run (#163).
+
+    The showroom keeps the game folders inside the hub's folder ('./' and '../'); the
+    workshop keeps them beside it (the defaults above). Every address the tools write
+    comes from these two values, so one call moves them all.
+    """
+    global GAMES_FROM_HUB, HUB_FROM_GAME
+    GAMES_FROM_HUB, HUB_FROM_GAME = games_from_hub, hub_from_game
+
+
+def showroom_config() -> dict:
+    """The `showroom` block of workspaces.json: where the showroom's tree is (#163).
+
+    repo     the gallery repo's folder (absolute, or relative to the hub)
+    folder   the hub's folder inside it
+    address  where that folder is served
+    """
+    try:
+        data = json.loads(WORKSPACES_FILE.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        data = {}
+    conf = data.get("showroom") or {}
+    return {
+        "repo": resolve_root(conf.get("repo", "")) if conf.get("repo") else None,
+        "folder": conf.get("folder", "ifhub"),
+        "address": conf.get("address", ""),
+    }
+
+
+def scan_root(root: Path) -> dict[str, Path]:
+    """folder name -> game folder, for every subfolder of one root with an ifhub.conf."""
+    result: dict[str, Path] = {}
+    if not root.is_dir():
+        return result
+    for subdir in sorted(root.iterdir()):
+        if subdir.is_dir() and (subdir / "ifhub.conf").exists():
+            result[subdir.name] = subdir
+    return result
+
+
 def game_url(game_id: str, rest: str = "") -> str:
     """The registry address of a file in a game folder, relative to the hub's folder."""
     return f"{GAMES_FROM_HUB}{game_id}/{rest}"

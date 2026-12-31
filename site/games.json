@@ -49,7 +49,12 @@
       "demo"
     ],
     "versionPrimary": true,
-    "groupKind": "editions"
+    "group": "cloak-inform7",
+    "groupTitle": "Cloak of Darkness",
+    "groupKind": "editions",
+    "groupLabel": "Inform 7",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "cloak-ink",
@@ -67,7 +72,12 @@
       "demo",
       "classic"
     ],
-    "versionOf": "cloak-inform7"
+    "versionOf": "cloak-inform7",
+    "group": "cloak-inform7",
+    "groupTitle": "Cloak of Darkness",
+    "groupKind": "editions",
+    "groupLabel": "Ink",
+    "groupRank": 1
   },
   {
     "id": "cloak-rez",
@@ -85,7 +95,12 @@
       "cloak",
       "demo"
     ],
-    "versionOf": "cloak-inform7"
+    "versionOf": "cloak-inform7",
+    "group": "cloak-inform7",
+    "groupTitle": "Cloak of Darkness",
+    "groupKind": "editions",
+    "groupLabel": "Rez",
+    "groupRank": 2
   },
   {
     "id": "disenchantment12",
@@ -120,7 +135,12 @@
       "classic",
       "basic"
     ],
-    "versionPrimary": true
+    "versionPrimary": true,
+    "group": "dracula",
+    "groupTitle": "Dracula's Castle",
+    "groupLabel": "Inform 7",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "dracula-v0",
@@ -140,7 +160,11 @@
       "basic"
     ],
     "versionOf": "dracula",
-    "versionOrder": 0
+    "versionOrder": 0,
+    "group": "dracula",
+    "groupTitle": "Dracula's Castle",
+    "groupLabel": "v0 — Original BASIC",
+    "groupRank": 1
   },
   {
     "id": "familyzoo",
@@ -163,7 +187,12 @@
       "familyzoo"
     ],
     "versionPrimary": true,
-    "groupKind": "steps"
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "Finished zoo",
+    "groupRank": 16,
+    "groupMain": true
   },
   {
     "id": "familyzoo-v01",
@@ -185,7 +214,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 1
+    "versionOrder": 1,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v01 — A Single Room",
+    "groupRank": 0
   },
   {
     "id": "familyzoo-v02",
@@ -207,7 +241,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 2
+    "versionOrder": 2,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v02 — Multiple Rooms & Navigation",
+    "groupRank": 1
   },
   {
     "id": "familyzoo-v03",
@@ -229,7 +268,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 3
+    "versionOrder": 3,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v03 — Scenery",
+    "groupRank": 2
   },
   {
     "id": "familyzoo-v04",
@@ -251,7 +295,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 4
+    "versionOrder": 4,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v04 — Portable Objects",
+    "groupRank": 3
   },
   {
     "id": "familyzoo-v05",
@@ -273,7 +322,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 5
+    "versionOrder": 5,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v05 — Containers & Supporters",
+    "groupRank": 4
   },
   {
     "id": "familyzoo-v06",
@@ -295,7 +349,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 6
+    "versionOrder": 6,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v06 — Openable Things",
+    "groupRank": 5
   },
   {
     "id": "familyzoo-v07",
@@ -317,7 +376,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 7
+    "versionOrder": 7,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v07 — Locked Doors & Keys",
+    "groupRank": 6
   },
   {
     "id": "familyzoo-v08",
@@ -339,7 +403,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 8
+    "versionOrder": 8,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v08 — Light & Dark",
+    "groupRank": 7
   },
   {
     "id": "familyzoo-v09",
@@ -361,7 +430,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 9
+    "versionOrder": 9,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v09 — Readable Objects",
+    "groupRank": 8
   },
   {
     "id": "familyzoo-v10",
@@ -383,7 +457,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 10
+    "versionOrder": 10,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v10 — Switchable Devices",
+    "groupRank": 9
   },
   {
     "id": "familyzoo-v11",
@@ -405,7 +484,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 11
+    "versionOrder": 11,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v11 — Characters",
+    "groupRank": 10
   },
   {
     "id": "familyzoo-v12",
@@ -427,7 +511,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 12
+    "versionOrder": 12,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v12 — Event Clauses",
+    "groupRank": 11
   },
   {
     "id": "familyzoo-v13",
@@ -449,7 +538,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 13
+    "versionOrder": 13,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v13 — Custom Traits & Actions",
+    "groupRank": 12
   },
   {
     "id": "familyzoo-v14",
@@ -471,7 +565,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 14
+    "versionOrder": 14,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v14 — Daemons & Sequences",
+    "groupRank": 13
   },
   {
     "id": "familyzoo-v15",
@@ -493,7 +592,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 15
+    "versionOrder": 15,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v15 — Scoring & Endgame",
+    "groupRank": 14
   },
   {
     "id": "familyzoo-v16",
@@ -515,7 +619,12 @@
       "familyzoo"
     ],
     "versionOf": "familyzoo",
-    "versionOrder": 16
+    "versionOrder": 16,
+    "group": "familyzoo",
+    "groupTitle": "Family Zoo",
+    "groupKind": "steps",
+    "groupLabel": "v16 — After Hours & Story States",
+    "groupRank": 15
   },
   {
     "id": "fever-dream-sharpee",
@@ -537,7 +646,12 @@
       "chord",
       "demo"
     ],
-    "versionOf": "feverdream"
+    "versionOf": "feverdream",
+    "group": "feverdream",
+    "groupTitle": "Fever Dream",
+    "groupKind": "editions",
+    "groupLabel": "Sharpee",
+    "groupRank": 1
   },
   {
     "id": "feverdream",
@@ -560,7 +674,12 @@
       "demo"
     ],
     "versionPrimary": true,
-    "groupKind": "editions"
+    "group": "feverdream",
+    "groupTitle": "Fever Dream",
+    "groupKind": "editions",
+    "groupLabel": "Inform 7",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "guess-the-verb-inform7",
@@ -581,7 +700,12 @@
       "demo"
     ],
     "versionPrimary": true,
-    "groupKind": "editions"
+    "group": "guess-the-verb-inform7",
+    "groupTitle": "Guess The Verb",
+    "groupKind": "editions",
+    "groupLabel": "Inform 7",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "guess-the-verb-sharpee",
@@ -603,7 +727,12 @@
       "chord",
       "demo"
     ],
-    "versionOf": "guess-the-verb-inform7"
+    "versionOf": "guess-the-verb-inform7",
+    "group": "guess-the-verb-inform7",
+    "groupTitle": "Guess The Verb",
+    "groupKind": "editions",
+    "groupLabel": "Sharpee",
+    "groupRank": 1
   },
   {
     "id": "haunted-house",
@@ -673,7 +802,7 @@
   {
     "id": "lostinnewyork",
     "title": "Lost in New York",
-    "author": "An Ink Story",
+    "author": "Claude",
     "description": "You're standing on the corner of Broadway and Canal with a dead phone and the world's worst directions. Your friends are somewhere in downtown Manhattan. Find them.",
     "sourceLabel": "lostinnewyork.ink",
     "playUrl": "../lostinnewyork/play.html",
@@ -700,7 +829,12 @@
       "demo"
     ],
     "versionPrimary": true,
-    "groupKind": "editions"
+    "group": "sample",
+    "groupTitle": "Sample",
+    "groupKind": "editions",
+    "groupLabel": "Inform 7",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "sample-sharpee",
@@ -720,7 +854,12 @@
       "sample",
       "chord"
     ],
-    "versionOf": "sample"
+    "versionOf": "sample",
+    "group": "sample",
+    "groupTitle": "Sample",
+    "groupKind": "editions",
+    "groupLabel": "Sharpee",
+    "groupRank": 1
   },
   {
     "id": "seasons",
@@ -780,7 +919,12 @@
       "classic",
       "zork"
     ],
-    "versionPrimary": true
+    "versionPrimary": true,
+    "group": "zork1",
+    "groupTitle": "Zork I",
+    "groupLabel": "Current",
+    "groupRank": 0,
+    "groupMain": true
   },
   {
     "id": "zork1-v0",
@@ -799,7 +943,11 @@
       "classic",
       "zork"
     ],
-    "versionOf": "zork1"
+    "versionOf": "zork1",
+    "group": "zork1",
+    "groupTitle": "Zork I",
+    "groupLabel": "v0 — Original ZIL",
+    "groupRank": 4
   },
   {
     "id": "zork1-v1",
@@ -814,7 +962,11 @@
     "sourceUrl": "../zork1-v1/story.ni",
     "engine": "inform7",
     "tags": [],
-    "versionOf": "zork1"
+    "versionOf": "zork1",
+    "group": "zork1",
+    "groupTitle": "Zork I",
+    "groupLabel": "v1 — The Port",
+    "groupRank": 3
   },
   {
     "id": "zork1-v2",
@@ -832,7 +984,11 @@
       "classic",
       "zork"
     ],
-    "versionOf": "zork1"
+    "versionOf": "zork1",
+    "group": "zork1",
+    "groupTitle": "Zork I",
+    "groupLabel": "v2 — Bug Fixes",
+    "groupRank": 2
   },
   {
     "id": "zork1-v3",
@@ -847,12 +1003,17 @@
     "walkthroughUrl": "../zork1-v3/walkthrough.txt",
     "landingUrl": "../zork1-v3/",
     "sourceUrl": "../zork1-v3/story.ni",
+    "styleUrl": "../zork1-v3/mood.css",
     "engine": "inform7",
     "tags": [
       "sound",
       "classic",
       "zork"
     ],
-    "versionOf": "zork1"
+    "versionOf": "zork1",
+    "group": "zork1",
+    "groupTitle": "Zork I",
+    "groupLabel": "v3 — Multimedia",
+    "groupRank": 1
   }
 ]
