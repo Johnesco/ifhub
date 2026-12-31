@@ -101,17 +101,19 @@ Every address in the registry is relative to the hub's folder (`../zork1/play.ht
 | `sound` | `blorb` for games with embedded audio |
 | `overlayLabel` | the name of the game's own CSS overlay (§5.2) |
 | `versionOf`, `versionLabel`, `versionOrder`, `versionPrimary`, `versionPrimaryLabel` | group data (§3.2) |
-| `groupKind` | on a group's primary: `steps` or `editions`; absent means `versions` (§3.2) |
+| `group`, `groupTitle`, `groupKind`, `groupLabel`, `groupRank`, `groupMain` | on every member of a group of two or more, the group as `build_games.py` resolved it (§3.2): the key the members share, the name the player's bar shows, `steps` or `editions` (absent means `versions`), the member's name in the menu, its place in reading order, and `true` on the main game. The player reads these and works nothing out itself (#169) |
 
 ### 3.2 `cards.json`
 
-Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical. Membership comes from `versionOf` and `versionPrimary`, or from an id of the form `<base>-vN` when the base has a primary.
+Generated from `games.json`: one card per game or group. Fields: `id`, `base`, `title`, `meta` (the author), `description`, `playUrl`, `landingUrl`, `engine`, `tags`, and when present `sound`, `sourceUrl`, `walkthroughUrl`, `testsUrl`, `styleUrl`. A group card adds `primaryLabel`, `groupKind` when it is not `versions`, and a `versions` list (`id`, `label`, `playUrl`, `landingUrl`, `engine`, `tags`, `description` when the member has one, plus the optional URL fields); its `title` is the primary's without the trailing parenthetical; `base` is the group's key.
+
+A group is every game that names the same key with `versionOf` (#169). The game whose id is the key, or that says `versionPrimary = yes`, is the main game and belongs to the group without naming it; so does an id of the form `<key>-vN` when the key is in use. A group exists whenever one of its members is present. When the main game is absent, a member stands in for it on the card (the newest version, the last step, the first edition), and the card lacks only the long text, which lives in the main game's `landing.json`. A member's label is its `versionLabel`, else what its title says in parentheses; its order is `versionOrder`, else the number in its id. `python tools/check_groups.py` prints the groups and reports a group without its main game, a game alone in its group, two main games, members that disagree on `groupKind`, and two cards with one title.
 
 What an expanded card shows (§2.1) is read from the game folders when the registry is built:
 
 - From the primary's optional `landing.json` (`docs/publishing.md`): `aboutHtml` (its `introHtml`), `outroHtml`, `creditsHtml`, `links` (a list of `label` and `url`). Links in this text are written relative to the game's folder and rewritten for the hub; `hub:<page>` is a link into the hub, and for the card and each member its `summary` and `features` from the file's `versions` map.
 
-A group is one of three kinds, set by `groupKind` in the primary's `ifhub.conf`:
+A group is one of three kinds, set by `groupKind` in the main game's `ifhub.conf` (any member may state it, so the kind survives without the main game):
 
 | `groupKind` | The members are | Menu | Order | Landing page |
 |---|---|---|---|---|

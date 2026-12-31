@@ -52,7 +52,7 @@ sound = blorb                    # optional: game has embedded audio
 hub = yes                        # the hub lists the game only when this is yes (ship.py --list / --unlist)
 ```
 
-Games that belong together are grouped into one card: `versionPrimary = yes` on the one that opens first, `versionOf = <primary>` and `versionLabel = ...` on the others. `groupKind` on the primary says what the group is: `versions` (the default: releases of one game), `steps` (ordered lessons) or `editions` (the same game in several engines). See `reference/multi-version-guide.md`.
+Games that belong together are grouped into one card by one line: `versionOf = <key>` on every member, where the key is the main game's folder name (the main game needs no line when others name it; `versionPrimary = yes` says it outright). A member's label comes from `versionLabel`, else from the parentheses in its title, and its order from the number in its folder name. `python tools/check_groups.py` shows the groups and reports a misspelled or missing line. `groupKind` on the main game says what the group is: `versions` (the default: releases of one game), `steps` (ordered lessons) or `editions` (the same game in several engines). See `reference/multi-version-guide.md`.
 
 The hub reads nothing else. Anything engine-specific (test configs, compiler settings) is the workspace's business.
 
