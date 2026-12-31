@@ -373,7 +373,7 @@ body.bar-hidden { grid-template-rows: 1fr; }
   overflow-wrap: anywhere;
 }
 
-/* Library, Look and sound, Hide bar: the bar's plain buttons */
+/* Library, Look, Hide bar: the bar's plain buttons */
 .tb-btn {
   display: inline-flex;
   align-items: center;
@@ -446,7 +446,7 @@ button.tb-btn { border-color: var(--border, #2a2418); }
   border-color: var(--active-tab-bg, #e8d090);
 }
 
-/* --- Look and sound popover --- */
+/* --- Look popover --- */
 .look-wrap { position: relative; }
 
 .look-panel {
@@ -513,38 +513,6 @@ button.tb-btn { border-color: var(--border, #2a2418); }
   background: var(--card-bg, #111);
 }
 
-/* --- Sound Controls --- */
-.sound-set {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-#mute-btn {
-  background: none;
-  border: 1px solid var(--border-hover, #3a2a18);
-  border-radius: 4px;
-  cursor: pointer;
-  padding: 3px 6px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  transition: border-color 0.15s;
-}
-
-#mute-btn:hover { border-color: var(--muted, #6a5a40); }
-#mute-btn svg { width: 16px; height: 16px; fill: var(--muted, #aa9966); }
-#mute-btn.muted svg .sound-wave { display: none; }
-#mute-btn.muted svg .mute-x { display: inline; }
-#mute-btn:not(.muted) svg .mute-x { display: none; }
-
-#volume-slider {
-  width: 120px;
-  height: 4px;
-  accent-color: var(--muted, #aa9966);
-  cursor: pointer;
-}
-
 /* --- Responsive --- */
 @media (max-width: 1024px) {
   .sidebar { display: none; }
@@ -582,7 +550,7 @@ button.tb-btn { border-color: var(--border, #2a2418); }
   .game-toolbar { padding: 4px 6px; gap: 2px 6px; }
   .tb-btn, .view-toggle { padding: 3px 8px; }
 
-  /* The bar wraps here and Look and sound can land at its left edge, so the popover
+  /* The bar wraps here and Look can land at its left edge, so the popover
      hangs from the bar itself and spans it. */
   .look-wrap { position: static; }
   .look-panel { left: 6px; right: 6px; width: auto; max-width: none; margin-top: 0; }

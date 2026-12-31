@@ -8,7 +8,6 @@ var CONFIG = {
   MIN_PANE_WIDTH: 200,
   SEARCH_MIN_LENGTH: 2,
   SEARCH_DEBOUNCE_MS: 200,
-  DEFAULT_VOLUME: 70,
   IFRAME_THEME_DELAY_MS: 500
 };
 
@@ -42,7 +41,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('library-link').href = hubParam ? 'index.html?hub=' + hubParam : 'index.html';
 
     bindUI();
-    initSoundControls();
 
     initCrt();
     buildStyleDropdown(null);
@@ -123,7 +121,7 @@ function buildVersionMenu(g) {
 }
 
 /* ==================================================================
-   BAR — Look and sound popover, and hiding the bar altogether
+   BAR — Look popover, and hiding the bar altogether
    ================================================================== */
 function setLookOpen(open) {
   document.getElementById('look-panel').hidden = !open;
@@ -206,7 +204,7 @@ function bindUI() {
     if (this.value !== currentGame) switchGame(this.value);
   });
 
-  // Look and sound popover. A click inside the game lands in its iframe and never
+  // Look popover. A click inside the game lands in its iframe and never
   // reaches this document, so the window losing focus closes it too.
   var lookBtn = document.getElementById('look-btn');
   var lookPanel = document.getElementById('look-panel');
@@ -1156,9 +1154,9 @@ function loadTestsForGame(gameId) {
 }
 
 /* ==================================================================
-   SOUND CONTROLS
+   MESSAGES TO AND FROM THE GAME
+   (volume is the game page's own business: its floating control, #148)
    ================================================================== */
-var soundReady = false;
 // Set when the game in the frame announces it renders hub themes itself.
 // Declaring an overlay is a claim; this is the confirmation. See
 // themeGameIframe() for why the difference matters.
@@ -1172,44 +1170,6 @@ window.addEventListener('message', function (e) {
   overlayReady = true;
   themeGameIframe();  // re-apply now that we know to step back
 });
-
-function initSoundControls() {
-  var controls = document.getElementById('sound-controls');
-  var muteBtn = document.getElementById('mute-btn');
-  var slider = document.getElementById('volume-slider');
-
-  // Restore persisted state
-  var savedMuted = localStorage.getItem('ifhub-audio-muted');
-  var savedVolume = localStorage.getItem('ifhub-audio-volume');
-  var isMuted = savedMuted === '1';
-  var volume = savedVolume !== null ? parseInt(savedVolume, 10) : CONFIG.DEFAULT_VOLUME;
-
-  slider.value = volume;
-  muteBtn.classList.toggle('muted', isMuted);
-
-  muteBtn.addEventListener('click', function () {
-    isMuted = !isMuted;
-    localStorage.setItem('ifhub-audio-muted', isMuted ? '1' : '0');
-    muteBtn.classList.toggle('muted', isMuted);
-    sendGameMessage({ type: 'ifhub:setMute', muted: isMuted });
-  });
-
-  slider.addEventListener('input', function () {
-    volume = parseInt(this.value, 10);
-    localStorage.setItem('ifhub-audio-volume', volume);
-    sendGameMessage({ type: 'ifhub:setVolume', volume: volume / 100 });
-  });
-
-  // Listen for soundReady from iframe
-  window.addEventListener('message', function (e) {
-    if (!e.data || e.data.type !== 'ifhub:soundReady') return;
-    soundReady = true;
-    controls.style.display = '';
-    // Push current state to iframe
-    sendGameMessage({ type: 'ifhub:setMute', muted: isMuted });
-    sendGameMessage({ type: 'ifhub:setVolume', volume: volume / 100 });
-  });
-}
 
 function sendGameMessage(msg) {
   var iframe = document.getElementById('game-frame');
@@ -1476,10 +1436,8 @@ function switchGame(gameId) {
   // Keep current view when switching games
   var currentViewMode = getViewMode();
 
-  // Hide sound controls until iframe reports ready
-  soundReady = false;
+  // Until the new game says otherwise, the hub themes it
   overlayReady = false;
-  document.getElementById('sound-controls').style.display = 'none';
 
   // Bar: this game's title and its other versions
   buildVersionMenu(g);

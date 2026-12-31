@@ -51,15 +51,15 @@ The address bar is always a shareable link to what is on screen: every version, 
 
 The player holds one game. There is no collection or game selector: another game is chosen in the library, which the Library link returns to.
 
-Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look and sound**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
+Bar, in order: the Library link (keeps the collection filter); the game's title; a group menu, only when the game belongs to a group (§3.2), in the order its kind gives and loading the chosen member in place: it reads Version, Step or Engine; in a steps group, a **Next step** button that loads the following step (not shown on the last step or on the finished game); the panel buttons Source, Walkthrough, Tests and CSS; **Look**; **Hide bar**. For a group the title is the primary's with its trailing parenthetical removed ("Zork I (Current)" reads "Zork I"), since the menu beside it names the version.
 
-Look and sound is a popover holding the Style dropdown (§5.2), the CRT scanlines checkbox (§5.4) and the sound controls (§6, shown only when the game reports sound). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
+Look is a popover holding the Style dropdown (§5.2) and the CRT scanlines checkbox (§5.4). Volume is not in the bar: a game with sound carries its own control (§6). It closes on Escape, on a click elsewhere in the bar or page, and when focus moves into the game.
 
 Hide bar removes the bar so the game has the whole window, and leaves a small Show bar tab at the top right. The state is `?bar=0`, so a link or a reload keeps it. It replaces the old Full Page link to the game's bare `play.html`.
 
 Panels: the game opens alone. Source, Walkthrough, Tests and CSS are mutually exclusive and open beside it; clicking the open one closes it. A button appears only when the game has that file: Walkthrough needs `walkthroughUrl`, Tests `testsUrl`, CSS `styleUrl`. While a panel is open a Game button appears before them; turning it off gives the panel the full width, which is what a `?view=source` link opens. The combination is written to `?view=`. A link to a panel the game lacks opens Source.
 
-Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look and sound popover spans its width.
+Layout: CSS grid with the game pane, a 5px resize handle (mouse and touch) and the side pane; each pane at least 200px. Below 1024px the source sidebar is hidden; below 800px the layout is a single column with the game above the side pane. At any width a lone pane (the game alone, or Source, Walkthrough, Tests or CSS alone) fills the whole area below the bar. Below 800px the bar wraps onto several lines and the Look popover spans its width.
 
 Panes:
 
@@ -170,13 +170,10 @@ The pattern is sized in whole device pixels, not CSS pixels. On a display scaled
 |---|---|---|---|
 | `ifhub:applyTheme` | hub → game | `game`, `scrollbar` | apply the theme colors; the game adds `body.platform-theme-active` and hides its own effects |
 | `ifhub:restoreOverlay` | hub → game | | remove the theme and restore the game's own overlay |
-| `ifhub:soundReady` | game → hub | | the game has audio; show the sound controls |
-| `ifhub:setMute` | hub → game | `muted` | |
-| `ifhub:setVolume` | hub → game | `volume` (0 to 1) | |
 
 ## 6. Sound controls
 
-Games with embedded blorb audio play it through their own Parchment copy. Once a game posts `ifhub:soundReady`, the player shows a mute button and a 0 to 100 volume slider, pushes the stored state to the game, and persists it under `ifhub-audio-muted` and `ifhub-audio-volume`.
+The hub has no sound controls (#148). A game with sound carries its own: its page loads `sound-control.js`, which its engine workspace's build adds, and that script puts one master volume over everything the page plays and draws a small floating control (a speaker icon; a slider and a Mute button behind it) once audio starts. It works at the game's own address and inside the player alike, and a game without sound never shows it. The setting is kept in the browser under `ifhub-audio-volume` (0 to 100) and `ifhub-audio-muted`, shared by every game on the same site. No message passes between the hub and the game for sound.
 
 ## 7. Hosting and local development
 
