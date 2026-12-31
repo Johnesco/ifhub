@@ -124,13 +124,8 @@ function buildVersionMenu(g) {
 }
 
 /* ==================================================================
-   BAR — Look popover, and hiding the bar altogether
+   BAR — hiding the bar altogether
    ================================================================== */
-function setLookOpen(open) {
-  document.getElementById('look-panel').hidden = !open;
-  document.getElementById('look-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-
 function barHidden() {
   return document.body.classList.contains('bar-hidden');
 }
@@ -139,7 +134,6 @@ function barHidden() {
 function setBarHidden(hidden) {
   document.body.classList.toggle('bar-hidden', hidden);
   document.getElementById('show-bar-btn').hidden = !hidden;
-  if (hidden) setLookOpen(false);
 }
 
 /* ==================================================================
@@ -206,19 +200,6 @@ function bindUI() {
   document.getElementById('version-select').addEventListener('change', function() {
     if (this.value !== currentGame) switchGame(this.value);
   });
-
-  // Look popover. A click inside the game lands in its iframe and never
-  // reaches this document, so the window losing focus closes it too.
-  var lookBtn = document.getElementById('look-btn');
-  var lookPanel = document.getElementById('look-panel');
-  lookBtn.addEventListener('click', function() { setLookOpen(lookPanel.hidden); });
-  document.addEventListener('click', function(e) {
-    if (!e.target.closest('.look-wrap')) setLookOpen(false);
-  });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && !lookPanel.hidden) { setLookOpen(false); lookBtn.focus(); }
-  });
-  window.addEventListener('blur', function() { setLookOpen(false); });
 
   // Hide bar / Show bar
   document.getElementById('next-step-btn').addEventListener('click', function() {
@@ -299,7 +280,7 @@ function syncUrl() {
 /* ==================================================================
    CRT OVERLAY
    ================================================================== */
-// Scanlines laid over the game pane, off unless the reader ticks CRT ON (#135).
+// Scanlines laid over the game pane, off unless the reader presses CRT in the bar (#135, #174).
 // A ?crt=1 link shows the sender's view without changing the reader's own saved
 // setting, the same way a ?theme= link does.
 var crtOn = false;
@@ -307,11 +288,10 @@ var crtOn = false;
 function initCrt() {
   var params = new URLSearchParams(window.location.search);
   crtOn = params.has('crt') ? params.get('crt') === '1' : getCrt();
-  var box = document.getElementById('crt-toggle');
-  if (box) {
-    box.checked = crtOn;
-    box.addEventListener('change', function() {
-      crtOn = this.checked;
+  var btn = document.getElementById('crt-toggle');
+  if (btn) {
+    btn.addEventListener('click', function() {
+      crtOn = !crtOn;
       setCrt(crtOn);
       applyCrt();
       syncUrl();
@@ -326,7 +306,7 @@ function initCrt() {
 }
 
 // Native asks the hub to inject nothing into the game, and CRT is a hub effect, so
-// under Native the checkbox is not offered and no scanlines are drawn (#136). The
+// under Native the button is not offered and no scanlines are drawn (#136). The
 // saved setting is left alone: the next platform theme brings CRT back as it was.
 function crtAllowed() {
   var sel = document.getElementById('style-select');
@@ -338,8 +318,11 @@ function crtActive() {
 }
 
 function applyCrt() {
-  var label = document.querySelector('.crt-toggle');
-  if (label) label.hidden = !crtAllowed();
+  var btn = document.getElementById('crt-toggle');
+  if (btn) {
+    btn.hidden = !crtAllowed();
+    btn.setAttribute('aria-pressed', crtOn ? 'true' : 'false');
+  }
   document.body.classList.toggle('crt-on', crtActive());
   alignCrt();
 }
