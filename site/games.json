@@ -802,7 +802,7 @@
   {
     "id": "lostinnewyork",
     "title": "Lost in New York",
-    "author": "An Ink Story",
+    "author": "Claude",
     "description": "You're standing on the corner of Broadway and Canal with a dead phone and the world's worst directions. Your friends are somewhere in downtown Manhattan. Find them.",
     "sourceLabel": "lostinnewyork.ink",
     "playUrl": "../lostinnewyork/play.html",
@@ -1003,6 +1003,7 @@
     "walkthroughUrl": "../zork1-v3/walkthrough.txt",
     "landingUrl": "../zork1-v3/",
     "sourceUrl": "../zork1-v3/story.ni",
+    "styleUrl": "../zork1-v3/mood.css",
     "engine": "inform7",
     "tags": [
       "sound",

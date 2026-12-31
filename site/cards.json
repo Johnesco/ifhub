@@ -719,7 +719,7 @@
     "id": "lostinnewyork",
     "base": "lostinnewyork",
     "title": "Lost in New York",
-    "meta": "An Ink Story",
+    "meta": "Claude",
     "description": "You're standing on the corner of Broadway and Canal with a dead phone and the world's worst directions. Your friends are somewhere in downtown Manhattan. Find them.",
     "playUrl": "../lostinnewyork/play.html",
     "landingUrl": "../lostinnewyork/",
@@ -864,6 +864,7 @@
         "sound": "blorb",
         "sourceUrl": "../zork1-v3/story.ni",
         "walkthroughUrl": "../zork1-v3/walkthrough.txt",
+        "styleUrl": "../zork1-v3/mood.css",
         "summary": "Intentionally diverging from the original, leaning into what Inform 7 does best. Sound and atmospheric CSS visuals transform the player into an immersive experience.",
         "features": [
           "<strong>Ambient audio</strong>: zone-based background music across 10 zones (forest, cave, house, water, rapids, loud, hades, mine, machinery, silence) with smooth crossfades between areas",
