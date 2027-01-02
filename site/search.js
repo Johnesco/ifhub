@@ -1,5 +1,6 @@
 /* IF Hub — the one text search.
-   Used by the source pane (app.js) and the walkthrough viewer (walkthrough.html).
+   Used by the source pane (app.js). The walkthrough viewer used it too, until its
+   search box was removed (#179).
 
    These two had the same search implemented twice. The copies drifted: app.js marked
    only the first match in each text node while walkthrough.html marked them all (#112),

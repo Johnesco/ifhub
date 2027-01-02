@@ -2,12 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Walkthrough — IF Hub</title>
+<title>Guide — IF Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- The one search, shared with the source pane (#114). Everything else on this
-     page is deliberately self-contained. -->
-<link rel="stylesheet" href="search.css">
-<script src="search.js"></script>
 
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -124,26 +120,6 @@ html, body {
   margin-left: auto;
 }
 
-.search-box {
-  background: #111;
-  border: 1px solid #2a2418;
-  border-radius: 4px;
-  color: #d4c5a9;
-  font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
-  font-size: 0.9em;
-  padding: 3px 8px;
-  width: 180px;
-  outline: none;
-}
-
-.search-box:focus {
-  border-color: #7a6a50;
-}
-
-.search-box::placeholder {
-  color: #554433;
-}
-
 .toggle-btn {
   background: #1a1810;
   border: 1px solid #2a2418;
@@ -163,22 +139,15 @@ html, body {
   border-color: #7a6a50;
 }
 
+.toggle-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .toggle-btn.active {
   background: #2a2010;
   border-color: #5a4a30;
   color: #e8d090;
-}
-
-.dl-link {
-  color: #887755;
-  text-decoration: none;
-  font-size: 0.9em;
-  border-bottom: 1px solid transparent;
-}
-
-.dl-link:hover {
-  color: #aa9966;
-  border-bottom-color: #aa9966;
 }
 
 .content-wrap {
@@ -206,6 +175,22 @@ html, body {
 
 .spoiler-notice strong {
   color: #c4b48a;
+}
+
+/* --- The choices: Show all / Replay / Commands only --- */
+.transcript-choice {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.replay-hint {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.95em;
+  color: #aa9966;
+  padding-left: 48px;
+  margin-bottom: 16px;
 }
 
 /* --- Section headers (all modes) --- */
@@ -261,7 +246,7 @@ html, body {
   margin: 1px 0;
 }
 
-/* --- Game Text / Transcript mode --- */
+/* --- Transcript mode --- */
 .transcript-step {
   margin: 0 0 4px;
   font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
@@ -313,7 +298,7 @@ html, body {
   font-style: italic;
 }
 
-/* --- Preamble (Game Text) --- */
+/* --- Preamble (Transcript) --- */
 .transcript-preamble {
   font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
   font-size: 0.88em;
@@ -413,7 +398,6 @@ html, body {
   opacity: 1;
 }
 
-/* --- Search highlights --- */
 /* --- Loading / error --- */
 .loading {
   text-align: center;
@@ -450,18 +434,12 @@ html, body {
 <div class="container">
   <div class="sidebar">
     <div class="sidebar-header">
-      <h1 id="wt-title">Walkthrough</h1>
+      <h1 id="wt-title">Guide</h1>
     </div>
     <div class="nav" id="nav"></div>
   </div>
   <div class="main">
     <div class="toolbar">
-      <button class="toggle-btn active" id="btn-commands">Commands</button>
-      <button class="toggle-btn" id="btn-transcript">Game Text</button>
-      <button class="toggle-btn" id="btn-replay">Replay</button>
-      <input type="text" class="search-box" id="search" placeholder="Search... (Ctrl+F)">
-      <a class="dl-link" id="dl-commands" href="#" download>Commands</a>
-      <a class="dl-link" id="dl-guide" href="#" download>Guide</a>
       <span class="step-count" id="step-count"></span>
     </div>
     <div id="replay-controls" class="replay-controls" style="display:none;">
@@ -478,7 +456,7 @@ html, body {
       <button class="speed-btn" data-speed="4">4x</button>
     </div>
     <div class="content-wrap" id="content-wrap">
-      <div class="loading"><em>Loading walkthrough...</em></div>
+      <div class="loading"><em>Loading guide...</em></div>
     </div>
   </div>
 </div>
@@ -495,7 +473,7 @@ var guideData = null;
 var rawData = null;
 var transcriptData = null;   // parsed transcript steps
 var transcriptRaw = null;    // raw transcript text
-var currentView = 'commands';
+var currentView = '';  // '' (nothing chosen) | 'all' | 'replay' | 'commands'
 
 // Replay state
 var replayPlaying = false;
@@ -645,7 +623,6 @@ function renderResponseLine(line, lineIndex, allLines) {
 /* ---- Render Commands mode ---- */
 function renderCommands(guideData, rawText) {
   var html = '';
-  html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This walkthrough reveals all puzzle solutions and the complete path to victory.</div>';
 
   if (guideData) {
     for (var s = 0; s < guideData.sections.length; s++) {
@@ -677,10 +654,9 @@ function renderCommands(guideData, rawText) {
   return html;
 }
 
-/* ---- Render Game Text mode ---- */
+/* ---- Render Transcript mode ---- */
 function renderTranscript(data, sectionMap) {
   var html = '';
-  html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This is the complete game transcript showing all commands and responses.</div>';
 
   if (data.preamble) {
     html += '<div class="transcript-preamble">' + esc(data.preamble) + '</div>';
@@ -856,6 +832,16 @@ function animateStep(step) {
   });
 }
 
+/* The line under the opening text, until the replay is started. */
+function replayHintHtml() {
+  return '<div class="replay-hint" id="replay-hint">To see the game as if it\'s being played, press "play".</div>';
+}
+
+function dropReplayHint() {
+  var hint = document.getElementById('replay-hint');
+  if (hint) hint.remove();
+}
+
 function replayGo() {
   if (!transcriptData || !replayPlaying) return;
 
@@ -877,6 +863,7 @@ function replayPlay() {
     replayPlaying = false;
   } else {
     replayPlaying = true;
+    dropReplayHint();
     if (replayStep >= transcriptData.steps.length - 1 && replayPhase === 'idle') {
       // At end, restart
       replayStep = -1;
@@ -896,6 +883,7 @@ function replayPlay() {
 function replayStepForward() {
   if (!transcriptData) return;
   var wasPlaying = replayPlaying;
+  dropReplayHint();
   replayPlaying = false;
   clearTimeout(replayTimer);
   replayPhase = 'idle';
@@ -1040,24 +1028,6 @@ function setupScrollSpy() {
   });
 }
 
-/* ---- Search ---- */
-/* Search is the shared controller from search.js. The commands / game text / replay
-   views each replace #content-wrap wholesale, so the container is resolved per search
-   and a view switch just calls refresh() (#114). */
-var search = null;
-
-function initSearch() {
-  if (search) return search;
-  search = createSearch({
-    input: document.getElementById('search'),
-    container: function() { return document.getElementById('content-wrap'); },
-    selector: '.command-text, .response, .section-header, .transcript-preamble'
-  });
-  return search;
-}
-
-function clearSearch() { initSearch().clear(); }
-
 /* ---- View switching ---- */
 function stopReplay() {
   replayPlaying = false;
@@ -1066,60 +1036,62 @@ function stopReplay() {
   replayStep = -1;
 }
 
-function showCommands() {
+/* The one view: the spoiler warning, then Show all / Replay / Commands only.
+   Nothing else until one is chosen (#176, #177). mode: '' | 'all' | 'replay' | 'commands' */
+function viewShell(mode) {
   stopReplay();
-  currentView = 'commands';
-  document.getElementById('content-wrap').innerHTML = renderCommands(guideData, rawData);
+  currentView = mode;
+  function choice(id, label, m, off) {
+    return '<button class="toggle-btn' + (mode === m ? ' active' : '') + '" id="' + id + '"' +
+      (off ? ' disabled' : '') + '>' + label + '</button>';
+  }
+  var html = '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This guide reveals all puzzle solutions and the complete path to victory.</div>';
+  html += '<div class="transcript-choice">' +
+    choice('transcript-all', 'Show all', 'all', !transcriptData) +
+    choice('transcript-replay', 'Replay', 'replay', !transcriptData) +
+    choice('transcript-commands', 'Commands only', 'commands', false) +
+    '</div>';
+  if (mode === 'all') html += renderTranscript(transcriptData, guideData ? guideData.sections : []);
+  if (mode === 'replay') html += renderReplayContainer(transcriptData);
+  if (mode === 'commands') html += renderCommands(guideData, rawData);
+  document.getElementById('content-wrap').innerHTML = html;
+  document.getElementById('transcript-all').addEventListener('click', showTranscriptAll);
+  document.getElementById('transcript-replay').addEventListener('click', showReplay);
+  document.getElementById('transcript-commands').addEventListener('click', showCommands);
   var lines = rawData ? rawData.split('\n').filter(function(l) { return l.trim(); }) : [];
-  document.getElementById('step-count').textContent = (guideData ? guideData.totalCommands : lines.length) + ' steps';
-  document.getElementById('btn-commands').classList.add('active');
-  document.getElementById('btn-transcript').classList.remove('active');
-  document.getElementById('btn-replay').classList.remove('active');
-  document.getElementById('replay-controls').style.display = 'none';
+  document.getElementById('step-count').textContent =
+    (transcriptData ? transcriptData.steps.length : guideData ? guideData.totalCommands : lines.length) + ' steps';
+  document.getElementById('replay-controls').style.display = mode === 'replay' ? 'flex' : 'none';
   if (guideData) buildNav(guideData.sections);
   else document.getElementById('nav').innerHTML = '';
-  setupScrollSpy();
-  initSearch().refresh();
 }
 
-function showTranscript() {
-  stopReplay();
-  if (!transcriptData) return;
-  currentView = 'transcript';
-  var sectionMap = guideData ? guideData.sections : [];
-  document.getElementById('content-wrap').innerHTML = renderTranscript(transcriptData, sectionMap);
-  document.getElementById('step-count').textContent = transcriptData.steps.length + ' steps';
-  document.getElementById('btn-commands').classList.remove('active');
-  document.getElementById('btn-transcript').classList.add('active');
-  document.getElementById('btn-replay').classList.remove('active');
-  document.getElementById('replay-controls').style.display = 'none';
-  if (guideData) buildNav(guideData.sections);
+function showChoices() {
+  viewShell('');
+}
+
+function showCommands() {
+  viewShell('commands');
   setupScrollSpy();
-  initSearch().refresh();
+}
+
+function showTranscriptAll() {
+  if (!transcriptData) return;
+  viewShell('all');
+  setupScrollSpy();
 }
 
 function showReplay() {
-  stopReplay();
   if (!transcriptData) return;
-  currentView = 'replay';
-  document.getElementById('content-wrap').innerHTML = renderReplayContainer(transcriptData);
-  document.getElementById('step-count').textContent = transcriptData.steps.length + ' steps';
-  document.getElementById('btn-commands').classList.remove('active');
-  document.getElementById('btn-transcript').classList.remove('active');
-  document.getElementById('btn-replay').classList.add('active');
-  document.getElementById('replay-controls').style.display = 'flex';
+  viewShell('replay');
 
-  // Show preamble immediately
+  // The opening text, then the hint until the replay is started
   var output = document.getElementById('replay-output');
-  if (transcriptData.preamble) {
-    output.innerHTML = '<div class="transcript-preamble">' + esc(transcriptData.preamble) + '</div>';
-  }
+  output.innerHTML = (transcriptData.preamble
+    ? '<div class="transcript-preamble">' + esc(transcriptData.preamble) + '</div>' : '') + replayHintHtml();
 
   replayStep = -1;
   updateReplayUI();
-
-  if (guideData) buildNav(guideData.sections);
-  clearSearch();
 }
 
 /* ---- Init ---- */
@@ -1131,16 +1103,14 @@ async function init() {
     var entry = null;
     for (var gi = 0; gi < games.length; gi++) { if (games[gi].id === GAME_ID) { entry = games[gi]; break; } }
     if (!entry || !entry.walkthroughUrl) {
-      wrap.innerHTML = '<div class="error-msg">No walkthrough for this game.</div>';
+      wrap.innerHTML = '<div class="error-msg">No guide for this game.</div>';
       return;
     }
     var base = entry.walkthroughUrl.replace(/[^\/]*$/, '');
     GUIDE_URL = base + 'walkthrough-guide.txt';
     RAW_URL = base + 'walkthrough.txt';
     TRANSCRIPT_URL = base + 'walkthrough_output.txt';
-    document.title = 'Walkthrough \u2014 ' + entry.title;
-    document.getElementById('dl-commands').href = RAW_URL;
-    document.getElementById('dl-guide').href = GUIDE_URL;
+    document.title = 'Guide \u2014 ' + entry.title;
     var results = await Promise.all([
       fetch(GUIDE_URL).then(function(r) { return r.ok ? r.text() : null; }),
       fetch(RAW_URL).then(function(r) { return r.ok ? r.text() : null; }),
@@ -1156,41 +1126,20 @@ async function init() {
     }
 
     if (rawData || guideData) {
-      showCommands();
+      // With no transcript, the command list is all there is: show it.
+      if (transcriptData) showChoices(); else showCommands();
     } else {
-      wrap.innerHTML = '<div class="error-msg">Failed to load walkthrough files.</div>';
+      wrap.innerHTML = '<div class="error-msg">Failed to load the guide files.</div>';
       return;
     }
 
-    // Hide sidebar and guide download if no guide data
-    if (!guideData) {
-      document.querySelector('.sidebar').style.display = 'none';
-      var guideLink = document.getElementById('dl-guide');
-      if (guideLink) guideLink.style.display = 'none';
-    }
+    // No guide, no sidebar
+    if (!guideData) document.querySelector('.sidebar').style.display = 'none';
 
-    // Disable transcript/replay buttons if no transcript
-    if (!transcriptData) {
-      document.getElementById('btn-transcript').disabled = true;
-      document.getElementById('btn-transcript').style.opacity = '0.4';
-      document.getElementById('btn-transcript').style.cursor = 'default';
-      document.getElementById('btn-replay').disabled = true;
-      document.getElementById('btn-replay').style.opacity = '0.4';
-      document.getElementById('btn-replay').style.cursor = 'default';
-    }
   } catch (e) {
-    wrap.innerHTML = '<div class="error-msg">Failed to load walkthrough. ' + esc(e.message) + '</div>';
+    wrap.innerHTML = '<div class="error-msg">Failed to load the guide. ' + esc(e.message) + '</div>';
     return;
   }
-
-  // Toggle buttons
-  document.getElementById('btn-commands').addEventListener('click', showCommands);
-  document.getElementById('btn-transcript').addEventListener('click', function() {
-    if (transcriptData) showTranscript();
-  });
-  document.getElementById('btn-replay').addEventListener('click', function() {
-    if (transcriptData) showReplay();
-  });
 
   // Replay controls
   document.getElementById('replay-play').addEventListener('click', replayPlay);
@@ -1215,23 +1164,8 @@ async function init() {
   // Set initial speed button state
   setReplaySpeed(replaySpeed);
 
-  // Search — binds its own listeners
-  var searchInput = document.getElementById('search');
-  initSearch();
-
   // Keyboard shortcuts
   document.addEventListener('keydown', function(e) {
-    // Ctrl+F for search
-    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-      e.preventDefault();
-      searchInput.focus();
-      searchInput.select();
-      return;
-    }
-
-    // Don't handle shortcuts if focused on input
-    if (document.activeElement === searchInput) return;
-
     if (currentView === 'replay') {
       if (e.key === ' ') {
         e.preventDefault();
