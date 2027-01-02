@@ -58,6 +58,10 @@ body.game-collapsed #resize-handle {
 #source-pane[data-source-mode="walkthrough"] .sidebar-toggle { display: none; }
 #source-pane[data-source-mode="tests"] #tests-content { display: flex; }
 #source-pane[data-source-mode="tests"] .sidebar-toggle { display: none; }
+/* The file name and line count are the source's (or the stylesheet's): the guide
+   and the test report carry their own headers (#178). */
+#source-pane[data-source-mode="walkthrough"] .source-toolbar,
+#source-pane[data-source-mode="tests"] .source-toolbar { display: none; }
 
 #source-browser-frame {
   flex: 1;
@@ -66,7 +70,7 @@ body.game-collapsed #resize-handle {
   background: var(--page-bg, #0a0a0a);
 }
 
-/* --- Source toolbar (above code area, always visible) --- */
+/* --- Source toolbar (above the code area; Source and CSS only) --- */
 .source-toolbar {
   padding: 6px 12px;
   background: var(--toolbar-bg, #0e0e0c);
