@@ -163,6 +163,11 @@ html, body {
   border-color: #7a6a50;
 }
 
+.toggle-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .toggle-btn.active {
   background: #2a2010;
   border-color: #5a4a30;
@@ -208,7 +213,7 @@ html, body {
   color: #c4b48a;
 }
 
-/* --- Transcript: Show all / Replay --- */
+/* --- The choices: Show all / Replay / Commands only --- */
 .transcript-choice {
   display: flex;
   gap: 8px;
@@ -472,8 +477,6 @@ html, body {
   </div>
   <div class="main">
     <div class="toolbar">
-      <button class="toggle-btn active" id="btn-commands">Commands</button>
-      <button class="toggle-btn" id="btn-transcript">Transcript</button>
       <input type="text" class="search-box" id="search" placeholder="Search... (Ctrl+F)">
       <a class="dl-link" id="dl-commands" href="#" download>Commands</a>
       <a class="dl-link" id="dl-guide" href="#" download>Guide</a>
@@ -510,7 +513,7 @@ var guideData = null;
 var rawData = null;
 var transcriptData = null;   // parsed transcript steps
 var transcriptRaw = null;    // raw transcript text
-var currentView = 'commands';
+var currentView = '';  // '' (nothing chosen) | 'all' | 'replay' | 'commands'
 
 // Replay state
 var replayPlaying = false;
@@ -660,7 +663,6 @@ function renderResponseLine(line, lineIndex, allLines) {
 /* ---- Render Commands mode ---- */
 function renderCommands(guideData, rawText) {
   var html = '';
-  html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This guide reveals all puzzle solutions and the complete path to victory.</div>';
 
   if (guideData) {
     for (var s = 0; s < guideData.sections.length; s++) {
@@ -1092,59 +1094,57 @@ function stopReplay() {
   replayStep = -1;
 }
 
-function showCommands() {
+/* The one view: the spoiler warning, then Show all / Replay / Commands only.
+   Nothing else until one is chosen (#176, #177). mode: '' | 'all' | 'replay' | 'commands' */
+function viewShell(mode) {
   stopReplay();
-  currentView = 'commands';
-  document.getElementById('content-wrap').innerHTML = renderCommands(guideData, rawData);
-  var lines = rawData ? rawData.split('\n').filter(function(l) { return l.trim(); }) : [];
-  document.getElementById('step-count').textContent = (guideData ? guideData.totalCommands : lines.length) + ' steps';
-  document.getElementById('btn-commands').classList.add('active');
-  document.getElementById('btn-transcript').classList.remove('active');
-  document.getElementById('replay-controls').style.display = 'none';
-  if (guideData) buildNav(guideData.sections);
-  else document.getElementById('nav').innerHTML = '';
-  setupScrollSpy();
-  initSearch().refresh();
-}
-
-/* The Transcript view: the spoiler warning, then Show all / Replay. Nothing else
-   until one is chosen (#176). mode: '' | 'all' | 'replay' */
-function transcriptShell(mode) {
-  stopReplay();
-  currentView = mode === 'replay' ? 'replay' : 'transcript';
-  var html = '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This is the complete game transcript showing all commands and responses.</div>';
+  currentView = mode;
+  function choice(id, label, m, off) {
+    return '<button class="toggle-btn' + (mode === m ? ' active' : '') + '" id="' + id + '"' +
+      (off ? ' disabled' : '') + '>' + label + '</button>';
+  }
+  var html = '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This guide reveals all puzzle solutions and the complete path to victory.</div>';
   html += '<div class="transcript-choice">' +
-    '<button class="toggle-btn' + (mode === 'all' ? ' active' : '') + '" id="transcript-all">Show all</button>' +
-    '<button class="toggle-btn' + (mode === 'replay' ? ' active' : '') + '" id="transcript-replay">Replay</button>' +
+    choice('transcript-all', 'Show all', 'all', !transcriptData) +
+    choice('transcript-replay', 'Replay', 'replay', !transcriptData) +
+    choice('transcript-commands', 'Commands only', 'commands', false) +
     '</div>';
   if (mode === 'all') html += renderTranscript(transcriptData, guideData ? guideData.sections : []);
   if (mode === 'replay') html += renderReplayContainer(transcriptData);
+  if (mode === 'commands') html += renderCommands(guideData, rawData);
   document.getElementById('content-wrap').innerHTML = html;
   document.getElementById('transcript-all').addEventListener('click', showTranscriptAll);
   document.getElementById('transcript-replay').addEventListener('click', showReplay);
-  document.getElementById('step-count').textContent = transcriptData.steps.length + ' steps';
-  document.getElementById('btn-commands').classList.remove('active');
-  document.getElementById('btn-transcript').classList.add('active');
+  document.getElementById('transcript-commands').addEventListener('click', showCommands);
+  var lines = rawData ? rawData.split('\n').filter(function(l) { return l.trim(); }) : [];
+  document.getElementById('step-count').textContent =
+    (transcriptData ? transcriptData.steps.length : guideData ? guideData.totalCommands : lines.length) + ' steps';
   document.getElementById('replay-controls').style.display = mode === 'replay' ? 'flex' : 'none';
   if (guideData) buildNav(guideData.sections);
+  else document.getElementById('nav').innerHTML = '';
 }
 
-function showTranscript() {
-  if (!transcriptData) return;
-  transcriptShell('');
+function showChoices() {
+  viewShell('');
+  initSearch().refresh();
+}
+
+function showCommands() {
+  viewShell('commands');
+  setupScrollSpy();
   initSearch().refresh();
 }
 
 function showTranscriptAll() {
   if (!transcriptData) return;
-  transcriptShell('all');
+  viewShell('all');
   setupScrollSpy();
   initSearch().refresh();
 }
 
 function showReplay() {
   if (!transcriptData) return;
-  transcriptShell('replay');
+  viewShell('replay');
 
   // The opening text, then the hint until the replay is started
   var output = document.getElementById('replay-output');
@@ -1190,7 +1190,8 @@ async function init() {
     }
 
     if (rawData || guideData) {
-      showCommands();
+      // With no transcript, the command list is all there is: show it.
+      if (transcriptData) showChoices(); else showCommands();
     } else {
       wrap.innerHTML = '<div class="error-msg">Failed to load the guide files.</div>';
       return;
@@ -1203,22 +1204,10 @@ async function init() {
       if (guideLink) guideLink.style.display = 'none';
     }
 
-    // Disable the Transcript button if no transcript
-    if (!transcriptData) {
-      document.getElementById('btn-transcript').disabled = true;
-      document.getElementById('btn-transcript').style.opacity = '0.4';
-      document.getElementById('btn-transcript').style.cursor = 'default';
-    }
   } catch (e) {
     wrap.innerHTML = '<div class="error-msg">Failed to load the guide. ' + esc(e.message) + '</div>';
     return;
   }
-
-  // Toggle buttons
-  document.getElementById('btn-commands').addEventListener('click', showCommands);
-  document.getElementById('btn-transcript').addEventListener('click', function() {
-    if (transcriptData) showTranscript();
-  });
 
   // Replay controls
   document.getElementById('replay-play').addEventListener('click', replayPlay);
