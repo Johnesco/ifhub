@@ -73,7 +73,7 @@ Ctrl+F or Cmd+F focuses the source search while the Source or CSS pane is visibl
 
 ### 2.3 Walkthrough viewer (`walkthrough.html`)
 
-Looks `?game=<id>` up in `games.json`, takes the game folder from `walkthroughUrl`, and fetches `walkthrough.txt`, `walkthrough_output.txt` and `walkthrough-guide.txt` from it. Three views: Commands (with guide sections and a navigation sidebar when a guide exists), Transcript (the game's reply to each command), and Replay (typed playback at 0.5x to 4x; Space, arrow keys and 1 to 4 control it). Transcript and Replay are disabled without a transcript; a game that ships only the guide still gets Commands. Download links for the commands and the guide. Replay speed is stored per game under `ifhub-wt-<id>-replay-speed`.
+Looks `?game=<id>` up in `games.json`, takes the game folder from `walkthroughUrl`, and fetches `walkthrough.txt`, `walkthrough_output.txt` and `walkthrough-guide.txt` from it. Two views: Commands (with guide sections and a navigation sidebar when a guide exists) and Transcript. Transcript opens with only the spoiler warning and two buttons: **Show all** (the game's reply to each command, under the guide's section headers) and **Replay** (typed playback at 0.5x to 4x; Space, arrow keys and 1 to 4 control it). Until a replay is started, a line under the opening text says how to start it. Transcript is disabled without a transcript; a game that ships only the guide still gets Commands. Download links for the commands and the guide. Replay speed is stored per game under `ifhub-wt-<id>-replay-speed`.
 
 ### 2.4 Per-game pages (served in place)
 
