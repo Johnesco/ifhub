@@ -261,7 +261,7 @@ html, body {
   margin: 1px 0;
 }
 
-/* --- Game Text / Transcript mode --- */
+/* --- Transcript mode --- */
 .transcript-step {
   margin: 0 0 4px;
   font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
@@ -313,7 +313,7 @@ html, body {
   font-style: italic;
 }
 
-/* --- Preamble (Game Text) --- */
+/* --- Preamble (Transcript) --- */
 .transcript-preamble {
   font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
   font-size: 0.88em;
@@ -457,7 +457,7 @@ html, body {
   <div class="main">
     <div class="toolbar">
       <button class="toggle-btn active" id="btn-commands">Commands</button>
-      <button class="toggle-btn" id="btn-transcript">Game Text</button>
+      <button class="toggle-btn" id="btn-transcript">Transcript</button>
       <button class="toggle-btn" id="btn-replay">Replay</button>
       <input type="text" class="search-box" id="search" placeholder="Search... (Ctrl+F)">
       <a class="dl-link" id="dl-commands" href="#" download>Commands</a>
@@ -677,7 +677,7 @@ function renderCommands(guideData, rawText) {
   return html;
 }
 
-/* ---- Render Game Text mode ---- */
+/* ---- Render Transcript mode ---- */
 function renderTranscript(data, sectionMap) {
   var html = '';
   html += '<div class="spoiler-notice"><strong>Spoiler Warning:</strong> This is the complete game transcript showing all commands and responses.</div>';
@@ -1041,7 +1041,7 @@ function setupScrollSpy() {
 }
 
 /* ---- Search ---- */
-/* Search is the shared controller from search.js. The commands / game text / replay
+/* Search is the shared controller from search.js. The commands / transcript / replay
    views each replace #content-wrap wholesale, so the container is resolved per search
    and a view switch just calls refresh() (#114). */
 var search = null;
