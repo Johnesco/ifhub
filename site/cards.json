@@ -664,7 +664,8 @@
       "basic",
       "classic"
     ],
-    "sourceUrl": "../haunted-house/src/basic/HAUNTED.BAS"
+    "sourceUrl": "../haunted-house/src/basic/HAUNTED.BAS",
+    "walkthroughUrl": "../haunted-house/walkthrough.txt"
   },
   {
     "id": "hello-chord",
