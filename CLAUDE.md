@@ -70,8 +70,8 @@ ifhub/
 ├── workspaces.json          ← roots scanned for game folders: ../text-games/<engine>; `showroom`: where the gallery repo is
 ├── site/                    ← the static hub: index.html + library.js (the library: a grid of cards), app.html + app.css + app.js (the player),
 │                              walkthrough.html (walkthrough viewer), themes.js (themes), count.js (visit counting, on iamnotastone.com only), hub.js (data loading,
-│                              collections), search.js + search.css (the one text search, used by both the
-│                              source pane and the walkthrough viewer), crt.css (the CRT scanlines, used by the
+│                              collections), search.js + search.css (the text search of the player's
+│                              source and CSS panes), crt.css (the CRT scanlines, used by the
 │                              landing page and the player), games.json, cards.json, hubs.json
 │   └── fonts.css + fonts/   ← the machines' own character sets, self-hosted (Google Fonts carries none of them);
 │                              redistributed under their licenses — read site/fonts/README.md before touching them

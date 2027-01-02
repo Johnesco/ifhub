@@ -4,10 +4,6 @@
 <meta charset="utf-8">
 <title>Guide — IF Hub</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- The one search, shared with the source pane (#114). Everything else on this
-     page is deliberately self-contained. -->
-<link rel="stylesheet" href="search.css">
-<script src="search.js"></script>
 
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -124,26 +120,6 @@ html, body {
   margin-left: auto;
 }
 
-.search-box {
-  background: #111;
-  border: 1px solid #2a2418;
-  border-radius: 4px;
-  color: #d4c5a9;
-  font-family: "SF Mono", "Fira Code", Consolas, "Courier New", monospace;
-  font-size: 0.9em;
-  padding: 3px 8px;
-  width: 180px;
-  outline: none;
-}
-
-.search-box:focus {
-  border-color: #7a6a50;
-}
-
-.search-box::placeholder {
-  color: #554433;
-}
-
 .toggle-btn {
   background: #1a1810;
   border: 1px solid #2a2418;
@@ -172,18 +148,6 @@ html, body {
   background: #2a2010;
   border-color: #5a4a30;
   color: #e8d090;
-}
-
-.dl-link {
-  color: #887755;
-  text-decoration: none;
-  font-size: 0.9em;
-  border-bottom: 1px solid transparent;
-}
-
-.dl-link:hover {
-  color: #aa9966;
-  border-bottom-color: #aa9966;
 }
 
 .content-wrap {
@@ -434,7 +398,6 @@ html, body {
   opacity: 1;
 }
 
-/* --- Search highlights --- */
 /* --- Loading / error --- */
 .loading {
   text-align: center;
@@ -477,9 +440,6 @@ html, body {
   </div>
   <div class="main">
     <div class="toolbar">
-      <input type="text" class="search-box" id="search" placeholder="Search... (Ctrl+F)">
-      <a class="dl-link" id="dl-commands" href="#" download>Commands</a>
-      <a class="dl-link" id="dl-guide" href="#" download>Guide</a>
       <span class="step-count" id="step-count"></span>
     </div>
     <div id="replay-controls" class="replay-controls" style="display:none;">
@@ -1068,24 +1028,6 @@ function setupScrollSpy() {
   });
 }
 
-/* ---- Search ---- */
-/* Search is the shared controller from search.js. The commands / transcript / replay
-   views each replace #content-wrap wholesale, so the container is resolved per search
-   and a view switch just calls refresh() (#114). */
-var search = null;
-
-function initSearch() {
-  if (search) return search;
-  search = createSearch({
-    input: document.getElementById('search'),
-    container: function() { return document.getElementById('content-wrap'); },
-    selector: '.command-text, .response, .section-header, .transcript-preamble'
-  });
-  return search;
-}
-
-function clearSearch() { initSearch().clear(); }
-
 /* ---- View switching ---- */
 function stopReplay() {
   replayPlaying = false;
@@ -1126,20 +1068,17 @@ function viewShell(mode) {
 
 function showChoices() {
   viewShell('');
-  initSearch().refresh();
 }
 
 function showCommands() {
   viewShell('commands');
   setupScrollSpy();
-  initSearch().refresh();
 }
 
 function showTranscriptAll() {
   if (!transcriptData) return;
   viewShell('all');
   setupScrollSpy();
-  initSearch().refresh();
 }
 
 function showReplay() {
@@ -1153,7 +1092,6 @@ function showReplay() {
 
   replayStep = -1;
   updateReplayUI();
-  clearSearch();
 }
 
 /* ---- Init ---- */
@@ -1173,8 +1111,6 @@ async function init() {
     RAW_URL = base + 'walkthrough.txt';
     TRANSCRIPT_URL = base + 'walkthrough_output.txt';
     document.title = 'Guide \u2014 ' + entry.title;
-    document.getElementById('dl-commands').href = RAW_URL;
-    document.getElementById('dl-guide').href = GUIDE_URL;
     var results = await Promise.all([
       fetch(GUIDE_URL).then(function(r) { return r.ok ? r.text() : null; }),
       fetch(RAW_URL).then(function(r) { return r.ok ? r.text() : null; }),
@@ -1197,12 +1133,8 @@ async function init() {
       return;
     }
 
-    // Hide sidebar and guide download if no guide data
-    if (!guideData) {
-      document.querySelector('.sidebar').style.display = 'none';
-      var guideLink = document.getElementById('dl-guide');
-      if (guideLink) guideLink.style.display = 'none';
-    }
+    // No guide, no sidebar
+    if (!guideData) document.querySelector('.sidebar').style.display = 'none';
 
   } catch (e) {
     wrap.innerHTML = '<div class="error-msg">Failed to load the guide. ' + esc(e.message) + '</div>';
@@ -1232,23 +1164,8 @@ async function init() {
   // Set initial speed button state
   setReplaySpeed(replaySpeed);
 
-  // Search — binds its own listeners
-  var searchInput = document.getElementById('search');
-  initSearch();
-
   // Keyboard shortcuts
   document.addEventListener('keydown', function(e) {
-    // Ctrl+F for search
-    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-      e.preventDefault();
-      searchInput.focus();
-      searchInput.select();
-      return;
-    }
-
-    // Don't handle shortcuts if focused on input
-    if (document.activeElement === searchInput) return;
-
     if (currentView === 'replay') {
       if (e.key === ' ') {
         e.preventDefault();
